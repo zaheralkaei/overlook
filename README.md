@@ -1,6 +1,6 @@
 # Overlook
 
-**What the world sees, misses, and sees coming.**
+**What the world sees, misses, and predicts.**
 
 Overlook is a live website that measures attention. It answers four questions:
 

@@ -17,6 +17,8 @@ export const RACERS = {
 const NOTICE = {
   news: { label: "News articles", field: "newsLagMin", hint: "First article linked by the EU's Europe Media Monitor" },
   gdelt: { label: "World news", field: "gdeltLagMin", hint: "First matching article in GDELT (100+ languages)" },
+  outlets: { label: "Major outlets", field: "outletsLagMin", hint: "First headline from 20 international outlets" },
+  gnews: { label: "Google News", field: "gnewsLagMin", hint: "Oldest article Google News finds" },
   social: { label: "Social media", field: "socialLagMin", hint: "First Bluesky post" },
   wiki: { label: "Wikipedia page", field: "wikiLagMin", hint: "When the event's Wikipedia page was created" },
 };

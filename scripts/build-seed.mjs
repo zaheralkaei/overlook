@@ -34,6 +34,7 @@ const { snapshot: snap, caches } = await build({
   maxSocial: 60,
   withWikiWorld: true,
   seedMarkets: true,
+  maxGnews: 60,
   gdeltSeedHours: +(process.env.GDELT_SEED_HOURS || 24),
   maxWiki: 200,
   closedPages: 6,

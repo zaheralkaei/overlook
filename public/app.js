@@ -8,7 +8,7 @@ import * as info from "./js/info.js";
 import { renderSeen, topIgnored } from "./js/seen.js";
 import { renderFirst, fastest } from "./js/first.js";
 import { renderPredictions, renderAgreement } from "./js/right.js";
-import { renderMood, moodControls, renderWorldReads, renderSocial } from "./js/world.js";
+import { renderMood, moodControls, renderWorldReads, renderSocial, renderHeadlines } from "./js/world.js";
 
 /* ---------- data ---------- */
 async function load() {
@@ -17,7 +17,7 @@ async function load() {
     if (r.ok) {
       const snap = await r.json();
       // A section the live collector hasn't produced yet: borrow it from the bundled copy.
-      const missing = ["news", "notice", "predictions", "predictionsManifold", "predictionsKalshi", "gdelt", "funding", "wikiWorld", "socialTrends"].filter((k) => !snap[k]);
+      const missing = ["news", "notice", "predictions", "predictionsManifold", "predictionsKalshi", "gdelt", "funding", "wikiWorld", "socialTrends", "headlines", "searchTrends", "mastodon"].filter((k) => !snap[k]);
       if (missing.length) {
         const b = await fetch("data/snapshot.json").then((x) => x.json()).catch(() => ({}));
         for (const k of missing) snap[k] = b[k] || null;
@@ -303,8 +303,9 @@ function renderAll() {
   renderNews(s.news);
   moodControls(s.gdelt?.mood);
   renderMood(s.gdelt?.mood);
-  renderWorldReads(s.wikiWorld);
-  renderSocial(s.socialTrends);
+  renderHeadlines(s.headlines);
+  renderWorldReads(s.wikiWorld, s.searchTrends);
+  renderSocial(s.socialTrends, s.mastodon);
   renderSeen(s);
   renderFirst(s);
   renderPredictions(s);

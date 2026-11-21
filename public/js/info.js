@@ -1,35 +1,29 @@
-// Plain-language explanations + the side panel that opens when you click an event.
+// Event facts in plain words + the side panel that opens when you click an event.
 
 export const TYPES = {
   EQ: {
     name: "Earthquake",
     plural: "Earthquakes",
-    what: "The ground shakes when rocks deep underground suddenly slip. Strong earthquakes can collapse buildings and trigger landslides or tsunamis (giant sea waves).",
   },
   TC: {
     name: "Tropical cyclone",
     plural: "Cyclones",
-    what: "A huge rotating storm that forms over warm ocean water. It is called a hurricane in the Atlantic, a typhoon in the western Pacific and a cyclone in the Indian Ocean. The danger comes from strong wind, heavy rain and storm surge (sea water pushed onto land).",
   },
   FL: {
     name: "Flood",
     plural: "Floods",
-    what: "Water covering land that is normally dry, usually after heavy rain, storms or rivers bursting their banks. Floods are the most common disaster in the world and can last for weeks.",
   },
   VO: {
     name: "Volcanic eruption",
     plural: "Volcanic eruptions",
-    what: "Molten rock, ash and gas escaping from a volcano. Ash clouds can ground flights and harm people's health; lava and mudflows can destroy nearby towns.",
   },
   DR: {
     name: "Drought",
     plural: "Droughts",
-    what: "A long period with too little rain. It builds slowly, damaging crops, water supplies and food prices. Droughts are easy to overlook because there is no single dramatic moment.",
   },
   WF: {
     name: "Wildfire",
     plural: "Wildfires",
-    what: "An uncontrolled fire in forest, grassland or bush. It spreads fast in hot, dry, windy weather, and its smoke can harm air quality far away.",
   },
 };
 
@@ -168,13 +162,16 @@ export function openEvent(e, ctx = {}) {
     ? `${e.wiki.summary ? `<p>${esc(e.wiki.summary)}</p>` : ""}<p><a href="${esc(e.wiki.url)}" target="_blank" rel="noopener">Read "${esc(e.wiki.title)}" on Wikipedia →</a></p>`
     : "";
 
-  const heads = [...(e.news?.sample || []), ...(e.gdelt?.sample || [])].slice(0, 6);
+  // Newest first, one per title, from every source we have.
+  const pool = [...(e.outlets?.sample || []), ...(e.gnews?.sample || []), ...(e.news?.sample || []), ...(e.gdelt?.sample || [])]
+    .filter((h) => h.title);
+  const seenTitles = new Set();
+  const heads = pool.sort((a, b) => (b.t || 0) - (a.t || 0)).filter((h) => !seenTitles.has(h.title) && seenTitles.add(h.title)).slice(0, 8);
 
   open(`
     <p class="d-kicker"><span class="badge ${e.alert}">${e.alert} alert</span>${esc(T.name)}</p>
     <h2 id="drawer-title">${esc(e.label)}</h2>
     <p class="d-sub">${esc(e.country)} · started ${fmtDate(e.start)} (${daysAgo(e.start)})${e.current ? " · still ongoing" : ""}</p>
-    ${section(`What is a ${T.name.toLowerCase()}?`, `<p>${esc(T.what)}</p>`)}
     ${section("What is happening", facts([["Alert level", esc(ALERTS[e.alert] || e.alert)], ...sev]))}
     ${section("From Wikipedia", wikiBlock)}
     ${section("How much attention it got", att)}
@@ -194,7 +191,6 @@ export function openQuake(r, ctx = {}) {
     <p class="d-kicker"><span class="badge">Earthquake</span>Magnitude ${r.mag.toFixed(1)}</p>
     <h2 id="drawer-title">${esc(r.place)}</h2>
     <p class="d-sub">${new Date(r.time).toUTCString().replace("GMT", "UTC")} (${daysAgo(r.time)})</p>
-    ${section("What is an earthquake?", `<p>${esc(TYPES.EQ.what)}</p>`)}
     ${section("What happened", facts([
       ["Strength", esc(magnitudeText(r.mag))],
       r.depth != null ? ["Depth", esc(depthText(r.depth))] : null,

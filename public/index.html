@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Overlook — what the world sees, misses, and sees coming</title>
+  <title>Overlook — what the world sees, misses, and predicts</title>
   <meta name="description" content="What is the world talking about, which disasters does it ignore, who hears about events first, and who guesses the future best? Updated every 30 minutes." />
   <meta name="color-scheme" content="dark light" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -33,7 +33,7 @@
 
   <main>
     <section class="hero wrap">
-      <h1>What the world <em>sees</em>, <em>misses</em>, and <em>sees coming</em>.</h1>
+      <h1>What the world <em>sees</em>, <em>misses</em>, and <em>predicts</em>.</h1>
       <p class="lede">
         Overlook follows world events live and answers four simple questions:
         What is everyone talking about? What are they ignoring? Who hears about it first?
@@ -51,10 +51,24 @@
           <p class="kicker"><span class="num">01</span> News</p>
           <h2>What is the world talking about?</h2>
           <p class="sec-sub">
-            Today's top stories, the pages people read most on Wikipedia, and what people betting
-            real money on Polymarket think will happen next.
+            The stories covered by the most news outlets around the world, what people read and search for,
+            what they share on social media, and what people betting money think will happen next.
           </p>
         </header>
+        <div class="grid-2 news-grid heads-row">
+          <div class="card">
+            <h3 class="list-title">Most covered stories right now</h3>
+            <p class="card-sub" id="outlet-count">Stories carried by the most of 20 news outlets around the world.</p>
+            <ol id="top-stories" class="rank"></ol>
+          </div>
+          <div class="card">
+            <h3 class="list-title">Latest headlines around the world</h3>
+            <p class="card-sub">BBC, Guardian, DW, France 24, Euronews, El País, Moscow Times, NYT, NPR, MercoPress, Al Jazeera, Africanews, AllAfrica, Dawn, Times of India, SCMP, Straits Times, Japan Times, Rappler, ABC Australia</p>
+            <div class="pills small" id="region-pills" role="group" aria-label="Region"></div>
+            <ol id="latest-heads" class="rank compact"></ol>
+          </div>
+        </div>
+
         <div class="grid-2 news-grid">
           <div class="card">
             <h3 class="list-title">Top stories today</h3>
@@ -87,13 +101,15 @@
         <div class="grid-2 news-grid">
           <div class="card">
             <h3 class="list-title">Same day, different worlds</h3>
+            <div class="pills small" id="country-mode" role="group" aria-label="Reading or searching"></div>
             <p class="card-sub" id="ww-date">What people in each country read most on Wikipedia</p>
             <div class="pills small" id="country-pills" role="group" aria-label="Country"></div>
             <div id="world-reads"></div>
           </div>
           <div class="card">
             <h3 class="list-title">Trending on social media</h3>
-            <p class="card-sub">What people are talking about right now on Bluesky</p>
+            <div class="pills small" id="social-mode" role="group" aria-label="Social network"></div>
+            <p class="card-sub" id="social-sub">What people are talking about right now on Bluesky</p>
             <ol id="social-trends" class="rank"></ol>
           </div>
         </div>
@@ -296,13 +312,13 @@
         <div class="grid-3 grid-4">
           <div>
             <h3>News</h3>
-            <p>Top stories come from Wikipedia's "In the news" box, with background from each story's Wikipedia page. "What people read" uses Wikipedia page views, overall and per country. The news mood map uses the GDELT Project, which reads news in over 100 languages every 15 minutes and scores how positive or negative it is. Social media trends come from Bluesky.</p>
+            <p>Headlines come from the public feeds of 20 news outlets across Europe, the Americas, the Middle East, Africa and Asia; a story counts as widely covered when several outlets use headlines sharing its key words. Google News is searched for each disaster. Top stories come from Wikipedia's "In the news" box, with background from each story's Wikipedia page. "What people read" uses Wikipedia page views, overall and per country. The news mood map uses the GDELT Project, which reads news in over 100 languages every 15 minutes and scores how positive or negative it is. Social media trends come from Bluesky and Mastodon; search trends from Google Trends.</p>
             <p>Bets come from Polymarket and Kalshi: the percentage is the price of a "yes", which works like the chance the bettors give it.</p>
           </div>
           <div>
             <h3>Ignored</h3>
             <p><strong>How bad</strong>: the official alert (green, orange or red) from the UN and EU disaster system GDACS, plus, for earthquakes, how many people felt strong shaking.</p>
-            <p><strong>Attention</strong>: you choose the sources. News articles (EU Europe Media Monitor), world news (GDELT), Wikipedia readers and social media posts (Bluesky) are each scored 0–100 on a log scale and averaged. If a source has no record, it is left out rather than counted as zero.</p>
+            <p><strong>Attention</strong>: you choose the sources. News articles (EU Europe Media Monitor), world news (GDELT), headlines from 20 major outlets, Google News, Wikipedia readers and social media posts (Bluesky) are each scored 0–100 on a log scale and averaged. If a source has no record, it is left out rather than counted as zero.</p>
             <p><strong>Aid money</strong>: the UN's Financial Tracking Service (OCHA FTS).</p>
           </div>
           <div>
@@ -317,7 +333,7 @@
         </div>
         <p class="sources">
           Data: <a href="https://www.gdacs.org/">GDACS</a> · <a href="https://emm.newsbrief.eu/">Europe Media Monitor</a> ·
-          <a href="https://www.gdeltproject.org/">GDELT Project</a> · <a href="https://earthquake.usgs.gov/">USGS</a> ·
+          <a href="https://www.gdeltproject.org/">GDELT Project</a> · 20 news outlets' RSS feeds · <a href="https://news.google.com/">Google News</a> · <a href="https://trends.google.com/">Google Trends</a> · <a href="https://mastodon.social/">Mastodon</a> · <a href="https://earthquake.usgs.gov/">USGS</a> ·
           <a href="https://www.emsc-csem.org/">EMSC</a> · <a href="https://fts.unocha.org/">OCHA FTS</a> ·
           <a href="https://www.wikipedia.org/">Wikipedia</a> · <a href="https://bsky.app/">Bluesky</a> ·
           <a href="https://polymarket.com/">Polymarket</a> · <a href="https://kalshi.com/">Kalshi</a> · <a href="https://manifold.markets/">Manifold</a>.
