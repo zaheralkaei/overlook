@@ -2,9 +2,9 @@
 /* global d3, topojson */
 
 const SOURCES = {
-  news: { label: "News", varName: "--s-news", long: "First news article" },
-  wikipedia: { label: "Wikipedia", varName: "--s-wiki", long: "First Wikipedia article" },
-  market: { label: "Betting market", varName: "--s-market", long: "First real market move" },
+  news: { label: "News websites", varName: "--s-news", long: "First news article" },
+  wikipedia: { label: "Wikipedia", varName: "--s-wiki", long: "Wikipedia page created" },
+  market: { label: "Betting markets", varName: "--s-market", long: "Bets moved" },
 };
 
 const state = { snap: null, world: null, fromFallback: false };
@@ -73,28 +73,87 @@ async function load() {
 
 /* ---------- hero tiles ---------- */
 function renderTiles(snap) {
-  const top = snap.seen.events.find((e) => e.gap != null);
+  const story = snap.news?.stories?.[0];
+  const top = snap.seen.events.find((e) => e.gap != null && e.gap > 0);
   const lb = snap.first.leaderboard;
   const fastest = lb && Object.entries(lb.sources).sort((a, b) => b[1].wins - a[1].wins)[0];
   const t = snap.right.scorecard.totals;
-  const leader = t && t.n ? (t.modelBrier < t.crowdBrier ? "History" : "The crowd") : null;
-  $("#tiles").innerHTML = [
-    top
-      ? `<a class="tile" href="#seen"><div class="t-label">Most overlooked now</div>
-         <div class="t-value">${esc(top.label)}</div>
-         <p class="t-note">Severity ${top.severity} of 100, attention ${top.attention}. ${top.news ? `${fmtN(top.news.count)} news articles` : ""}${top.wiki ? `, ${fmtN(top.wiki.views)} Wikipedia readers` : ", no Wikipedia article"}.</p></a>`
-      : `<div class="tile"><div class="t-label">Most overlooked now</div><p class="t-note">No current events.</p></div>`,
-    fastest
-      ? `<a class="tile" href="#first"><div class="t-label">Noticed first</div>
-         <div class="t-value">${SOURCES[fastest[0]].label}</div>
-         <p class="t-note">First in ${fastest[1].wins} of ${lb.races} strong earthquakes, typically ${fmtLag(fastest[1].medianLagMin)} after the ground moved.</p></a>`
-      : "",
-    leader
-      ? `<a class="tile" href="#right"><div class="t-label">Better at predicting</div>
-         <div class="t-value">${leader}</div>
-         <p class="t-note">Over ${t.n} resolved weekly earthquake bets: history ${t.modelBrier.toFixed(3)} vs crowd ${t.crowdBrier.toFixed(3)} (Brier, lower is better).</p></a>`
-      : "",
-  ].join("");
+  const histBetter = t && t.modelBrier < t.crowdBrier;
+  const tiles = [];
+  if (story) {
+    tiles.push(`<a class="tile" href="#now"><div class="t-label">Top story today</div>
+      <div class="t-value t-small">${esc(shorten(story.text, 110))}</div></a>`);
+  }
+  if (top) {
+    tiles.push(`<a class="tile" href="#seen"><div class="t-label">Most ignored disaster</div>
+      <div class="t-value">${esc(top.label)}</div>
+      <p class="t-note">Very serious (${top.severity}/100), but little attention (${top.attention}/100).</p></a>`);
+  }
+  if (fastest) {
+    tiles.push(`<a class="tile" href="#first"><div class="t-label">Hears about it first</div>
+      <div class="t-value">${SOURCES[fastest[0]].label}</div>
+      <p class="t-note">First in ${fastest[1].wins} of ${lb.races} big earthquakes, usually ${fmtLag(fastest[1].medianLagMin)} after it started.</p></a>`);
+  }
+  if (t && t.n) {
+    tiles.push(`<a class="tile" href="#right"><div class="t-label">Guesses best</div>
+      <div class="t-value">${histBetter ? "History" : "The bettors"}</div>
+      <p class="t-note">Closer than ${histBetter ? "the bettors" : "history"} in ${histBetter ? t.modelWins : t.crowdWins} of ${t.n} weeks of earthquake bets.</p></a>`);
+  }
+  $("#tiles").innerHTML = tiles.join("");
+}
+const shorten = (txt, n) => (txt.length > n ? txt.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : txt);
+
+/* ---------- NEWS ---------- */
+function betHtml(b, { compact = false } = {}) {
+  const what = b.type === "options" ? `Most likely: <b>${esc(b.leader)}</b>` : "Chance it happens";
+  const ch = b.change24h && Math.abs(b.change24h) >= 0.005
+    ? `<span class="delta">${b.change24h > 0 ? "▲ up" : "▼ down"} ${Math.abs(Math.round(b.change24h * 100))} ${Math.abs(Math.round(b.change24h * 100)) === 1 ? "point" : "points"} today</span>` : "";
+  return `<a class="bet ${compact ? "compact" : ""}" href="${esc(b.url)}" target="_blank" rel="noopener">
+    <span class="bet-q">${esc(b.question)}</span>
+    <span class="bet-row"><span class="bet-what">${what}</span><span class="bet-pct">${fmtPct(b.chance)}</span></span>
+    <span class="meter" aria-hidden="true"><i style="width:${Math.max(1, Math.round(b.chance * 100))}%"></i></span>
+    ${compact ? "" : `<span class="bet-foot">${ch}${b.volume24h ? `<span>$${fmtN(b.volume24h)} bet today</span>` : ""}</span>`}
+  </a>`;
+}
+
+function sparkline(values) {
+  if (!values || values.length < 2) return "";
+  const w = 84, h = 26, p = 3;
+  const max = Math.max(...values), min = Math.min(...values);
+  const x = (i) => p + (i * (w - 2 * p)) / (values.length - 1);
+  const y = (v) => h - p - ((v - min) / (max - min || 1)) * (h - 2 * p);
+  const d = values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const last = values.length - 1;
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(last)}" cy="${y(values[last])}" r="3.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></svg>`;
+}
+
+function renderNews(news) {
+  if (!news) {
+    $("#stories").innerHTML = `<p class="empty">News is not available yet.</p>`;
+    return;
+  }
+  $("#stories").innerHTML = news.stories.length
+    ? news.stories.map((st) => {
+        const links = st.links.slice(0, 3).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>${l.readers ? ` <span class="muted">(${fmtN(l.readers)} readers)</span>` : ""}`).join(" · ");
+        return `<article class="story"><p>${esc(st.text)}</p>
+          <p class="story-links">Read more: ${links}</p>
+          ${st.bet ? `<p class="story-bet-label">What bettors expect next</p>${betHtml(st.bet, { compact: true })}` : ""}
+        </article>`;
+      }).join("")
+    : `<p class="empty">No top stories listed today.</p>`;
+
+  $("#mostread").innerHTML = news.mostRead.slice(0, 8).map((a) => {
+    const jump = a.jump && a.jump >= 3 ? `<span class="jump">${a.jump >= 10 ? Math.round(a.jump) : a.jump}× more than usual</span>` : "";
+    const betTxt = a.bet ? (a.bet.type === "options" ? `${a.bet.question} → ${a.bet.leader}` : a.bet.question) : "";
+    return `<li><span class="r-name"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>
+        <span class="r-meta">${esc(a.description)}</span>${jump}
+        ${a.bet ? `<a class="r-bet" href="${esc(a.bet.url)}" target="_blank" rel="noopener">Bet: ${esc(betTxt)} <b>${fmtPct(a.bet.chance)}</b></a>` : ""}</span>
+      <span class="r-score"><b>${fmtN(a.readers)}</b>readers${sparkline(a.history)}</span></li>`;
+  }).join("");
+
+  $("#bets").innerHTML = news.bets.length ? news.bets.map((b) => betHtml(b)).join("") : `<p class="empty">No bets found.</p>`;
 }
 
 /* ---------- SEEN ---------- */
@@ -109,15 +168,15 @@ function gapColor() {
 const radius = (sev) => 3.5 + Math.sqrt(Math.max(sev, 1)) * 1.05;
 
 function eventTip(e) {
-  const gapTxt = e.gap == null ? "unknown" : e.gap > 0 ? `+${e.gap} (overlooked)` : `${e.gap} (well covered)`;
+  const gapTxt = e.gap == null ? "no data" : e.gap > 10 ? "ignored" : e.gap < -10 ? "lots of attention" : "about right";
   return `<div class="tt-title"><span class="badge ${e.alert}">${e.alert}</span>${esc(e.label)}</div>
     ${row("Started", fmtDate(e.start, { month: "short", day: "numeric", year: "numeric" }))}
-    ${row("Severity", `${e.severity} / 100`)}
-    ${row("Attention", e.attention == null ? "no coverage data" : `${e.attention} / 100`)}
-    ${row("Gap", gapTxt)}
+    ${row("How bad", `${e.severity} / 100`)}
+    ${row("Attention", e.attention == null ? "no data" : `${e.attention} / 100`)}
+    ${row("Verdict", gapTxt)}
     ${e.people ? row("People in strong shaking", fmtN(e.people)) : ""}
-    ${row("News articles", e.news && !e.news.missing ? fmtN(e.news.count) : "no record")}
-    ${row("Wikipedia readers", e.wiki ? fmtN(e.wiki.views) : "no article")}
+    ${row("News articles", e.news && !e.news.missing ? fmtN(e.news.count) : "no data")}
+    ${row("Wikipedia readers", e.wiki ? fmtN(e.wiki.views) : "no page")}
     <div class="tt-note">${esc(e.severityText)}</div>`;
 }
 
@@ -153,10 +212,10 @@ function renderMap(events) {
   el.replaceChildren(svg.node());
 
   $("#gap-legend").innerHTML = `
-    <span class="key">Well covered</span>
+    <span class="key">Lots of attention</span>
     <span class="ramp" style="background:linear-gradient(90deg,${css("--div-neg")},${css("--div-mid")},${css("--div-pos")})"></span>
-    <span class="key">Overlooked</span>
-    <span class="key"><span class="hollow"></span>No coverage data</span>`;
+    <span class="key">Ignored</span>
+    <span class="key"><span class="hollow"></span>No data</span>`;
 }
 
 function renderScatter(events) {
@@ -182,9 +241,9 @@ function renderScatter(events) {
   svg.append("line").attr("class", "baseline").attr("x1", x(0)).attr("x2", x(100)).attr("y1", y(0)).attr("y2", y(0));
   svg.append("line").attr("x1", x(0)).attr("y1", y(0)).attr("x2", x(100)).attr("y2", y(100))
     .style("stroke", css("--axis")).style("stroke-width", 1.5);
-  svg.append("text").attr("x", x(98)).attr("y", y(6)).attr("text-anchor", "end").attr("class", "label-ink2").text("Overlooked zone");
-  svg.append("text").attr("x", x(3)).attr("y", y(94)).attr("class", "label-ink2").text("More attention than severity");
-  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 4).attr("text-anchor", "middle").text("Severity →");
+  svg.append("text").attr("x", x(98)).attr("y", y(6)).attr("text-anchor", "end").attr("class", "label-ink2").text("Ignored");
+  svg.append("text").attr("x", x(3)).attr("y", y(94)).attr("class", "label-ink2").text("Lots of attention");
+  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 4).attr("text-anchor", "middle").text("How bad →");
   svg.append("text").attr("transform", `translate(11,${(m.t + H - m.b) / 2}) rotate(-90)`).attr("text-anchor", "middle").text("Attention →");
 
   const pts = events.filter((e) => e.attention != null).sort((a, b) => b.severity - a.severity);
@@ -213,7 +272,7 @@ function renderScatter(events) {
     .text((d) => d.label);
 
   const unknown = events.length - pts.length;
-  const note = unknown ? `<p class="card-sub">${unknown} events have no coverage record and are left out here.</p>` : "";
+  const note = unknown ? `<p class="card-sub">${unknown} disasters have no news data, so they are not shown here.</p>` : "";
   el.replaceChildren(svg.node());
   el.insertAdjacentHTML("beforeend", note);
 }
@@ -222,19 +281,19 @@ function listItem(e) {
   const meta = [
     e.typeLabel,
     fmtDate(e.start),
-    e.news && !e.news.missing ? `${fmtN(e.news.count)} articles` : "no news record",
-    e.wiki ? `${fmtN(e.wiki.views)} Wikipedia readers` : "no Wikipedia article",
+    e.news && !e.news.missing ? `${fmtN(e.news.count)} news articles` : "no news data",
+    e.wiki ? `${fmtN(e.wiki.views)} Wikipedia readers` : "no Wikipedia page",
   ].join(" · ");
   const link = e.report ? `<a href="${esc(e.report)}" target="_blank" rel="noopener">${esc(e.label)}</a>` : esc(e.label);
   return `<li><span class="r-name"><span class="badge ${e.alert}">${e.alert}</span>${link}<span class="r-meta">${esc(meta)}</span></span>
-    <span class="r-score"><b>${e.gap > 0 ? "+" : ""}${e.gap}</b>gap</span></li>`;
+    <span class="r-score"><b>${e.severity} · ${e.attention}</b>bad · attention</span></li>`;
 }
 
 function renderLists(events) {
   const known = events.filter((e) => e.gap != null);
   const over = known.filter((e) => e.gap > 5).sort((a, b) => b.gap - a.gap).slice(0, 6);
   const noticed = [...known].sort((a, b) => b.attention - a.attention).slice(0, 6);
-  $("#list-overlooked").innerHTML = over.length ? over.map(listItem).join("") : `<li class="empty">Nothing stands out as overlooked right now.</li>`;
+  $("#list-overlooked").innerHTML = over.length ? over.map(listItem).join("") : `<li class="empty">Nothing stands out as ignored right now.</li>`;
   $("#list-noticed").innerHTML = noticed.map(listItem).join("") || `<li class="empty">No data.</li>`;
 }
 
@@ -248,19 +307,19 @@ function renderBoard(lb) {
       const win = b.wins === max && max > 0;
       return `<div class="tile ${win ? "winner" : ""}">
         <div class="t-label"><span class="dot" style="background:var(${s.varName})"></span>${s.label}${win ? `<span class="crown">Fastest</span>` : ""}</div>
-        <div class="t-value">${b.wins} <span style="font-size:16px;color:var(--muted);font-weight:500">of ${lb.races} won</span></div>
-        <p class="t-note">Typical delay ${fmtLag(b.medianLagMin)} · reacted to ${b.present} of ${lb.races} quakes</p>
+        <div class="t-value">${b.wins} <span style="font-size:16px;color:var(--muted);font-weight:500">of ${lb.races} times first</span></div>
+        <p class="t-note">${b.present ? `Usually ${fmtLag(b.medianLagMin)} after the quake started` : "Never reacted"} · reacted to ${b.present} of ${lb.races} quakes</p>
       </div>`;
     })
     .join("");
   $("#race-legend").innerHTML =
     Object.values(SOURCES).map((s) => `<span class="key"><span class="dot" style="background:var(${s.varName})"></span>${s.long}</span>`).join("") +
-    `<span class="key">Larger dot = winner</span>`;
+    `<span class="key">Bigger dot = first</span>`;
 }
 
 function renderRaces(races) {
   const el = $("#races");
-  if (!races.length) return el.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "No strong earthquakes in the window." }));
+  if (!races.length) return el.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "No big earthquakes in this period." }));
   const W = el.clientWidth || 800;
   const narrow = W < 640;
   const labelW = narrow ? 0 : 250;
@@ -317,7 +376,7 @@ function raceTip(d, k) {
   const others = Object.entries(d.signals).sort((a, b) => a[1].lagMin - b[1].lagMin)
     .map(([kk, ss]) => keyRow(SOURCES[kk].varName, SOURCES[kk].label, fmtLag(ss.lagMin))).join("");
   return `<div class="tt-title">${esc(d.title)}</div>
-    ${row("Quake at", fmtDateTime(d.time))}
+    ${row("Quake started", fmtDateTime(d.time))}
     ${others}
     <div class="tt-note">${esc(SOURCES[k].long)}: ${esc(s.detail || "")}</div>`;
 }
@@ -326,7 +385,7 @@ function raceTip(d, k) {
 function renderScoreline(totals) {
   const el = $("#scoreline");
   const data = totals?.series || [];
-  if (data.length < 2) return el.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "Not enough resolved markets yet." }));
+  if (data.length < 2) return el.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "Not enough finished weeks yet." }));
   const W = el.clientWidth || 640;
   const H = 260;
   const m = { t: 14, r: 96, b: 28, l: 44 };
@@ -344,7 +403,7 @@ function renderScoreline(totals) {
     svg.append("text").attr("x", x(v)).attr("y", H - 8).attr("text-anchor", "middle").text(d3.timeFormat("%b %-d")(v));
   }
   const series = [
-    { key: "crowd", label: "Crowd", varName: "--s-crowd" },
+    { key: "crowd", label: "Bettors", varName: "--s-crowd" },
     { key: "model", label: "History", varName: "--s-model" },
   ];
   const ends = series.map((s) => ({ ...s, y: y(data[data.length - 1][s.key]), v: data[data.length - 1][s.key] }));
@@ -364,7 +423,7 @@ function renderScoreline(totals) {
       .style("fill", css(s.varName)).style("stroke", css("--surface")).style("stroke-width", 2);
   }
   for (const e of ends) {
-    svg.append("text").attr("x", W - m.r + 10).attr("y", e.y + 4).attr("class", "label-strong").text(`${e.label} ${e.v.toFixed(3)}`);
+    svg.append("text").attr("x", W - m.r + 10).attr("y", e.y + 4).attr("class", "label-strong").text(`${e.label} ${e.v.toFixed(2)}`);
   }
   // crosshair
   const cross = svg.append("line").attr("class", "baseline").attr("y1", m.t).attr("y2", H - m.b).style("opacity", 0);
@@ -375,9 +434,9 @@ function renderScoreline(totals) {
       const i = Math.min(data.length - 1, Math.max(0, d3.bisector((d) => d.end).center(data, t)));
       const d = data[i];
       cross.attr("x1", x(d.end)).attr("x2", x(d.end)).style("opacity", 1);
-      showTip(ev, `<div class="tt-title">After ${i + 1} markets (to ${fmtDate(d.end)})</div>
-        ${keyRow("--s-crowd", "Crowd", d.crowd.toFixed(3))}${keyRow("--s-model", "History", d.model.toFixed(3))}
-        <div class="tt-note">Lower is better.</div>`);
+      showTip(ev, `<div class="tt-title">After ${i + 1} weeks (to ${fmtDate(d.end)})</div>
+        ${keyRow("--s-crowd", "Bettors' average miss", d.crowd.toFixed(2))}${keyRow("--s-model", "History's average miss", d.model.toFixed(2))}
+        <div class="tt-note">Lower = better guesses.</div>`);
     })
     .on("mouseleave", () => { cross.style("opacity", 0); hideTip(); });
   el.replaceChildren(svg.node());
@@ -386,26 +445,27 @@ function renderScoreline(totals) {
 
 function renderVerdict(sc) {
   const t = sc.totals;
-  if (!t || !t.n) return ($("#verdict").innerHTML = `<p class="empty">No resolved markets yet.</p>`);
+  if (!t || !t.n) return ($("#verdict").innerHTML = `<p class="empty">No finished weeks yet.</p>`);
   const histBetter = t.modelBrier < t.crowdBrier;
   const diff = Math.abs(t.modelBrier - t.crowdBrier);
   const recent = sc.markets.slice(0, 8);
   const recentHist = recent.filter((m) => m.modelBrier < m.crowdBrier).length;
+  const dot = (v) => `<i style="background:var(${v});width:8px;height:8px;border-radius:50%;display:inline-block"></i>`;
   $("#verdict").innerHTML = `
-    <h3>The verdict so far</h3>
-    <div class="big">${histBetter ? "History" : "The crowd"} is ahead</div>
+    <h3>Who is winning</h3>
+    <div class="big">${histBetter ? "History" : "The bettors"}</div>
     <div class="split">
-      <div><span><i class="dot" style="background:var(--s-crowd);width:8px;height:8px;border-radius:50%;display:inline-block"></i>Crowd</span><b>${t.crowdBrier.toFixed(3)}</b><span>better in ${t.crowdWins} weeks</span></div>
-      <div><span><i class="dot" style="background:var(--s-model);width:8px;height:8px;border-radius:50%;display:inline-block"></i>History</span><b>${t.modelBrier.toFixed(3)}</b><span>better in ${t.modelWins} weeks</span></div>
+      <div><span>${dot("--s-crowd")}Bettors</span><b>${t.crowdWins}</b><span>weeks closer</span></div>
+      <div><span>${dot("--s-model")}History</span><b>${t.modelWins}</b><span>weeks closer</span></div>
     </div>
-    <p>Across ${t.n} weekly earthquake markets, ${histBetter ? "simply counting past weeks" : "the bettors"} beat ${histBetter ? "the bettors" : "simple history"} by ${diff.toFixed(3)} Brier points.
-    ${diff < 0.03 ? "That is close: the crowd is roughly as good as the base rate, not better." : ""}</p>
-    <p>Last 8 weeks: history closer ${recentHist} times, crowd ${recent.length - recentHist}.</p>`;
+    <p>Over ${t.n} weeks, ${histBetter ? "simply looking at past earthquakes guessed better than the people betting money" : "the people betting money guessed better than simply looking at past earthquakes"}.
+    ${diff < 0.03 ? "The difference is small: the bettors are about as good as history, not better." : ""}</p>
+    <p>Last 8 weeks: history was closer ${recentHist} times, the bettors ${recent.length - recentHist} times.</p>`;
 }
 
 function renderMarkets(live) {
   const box = $("#markets");
-  if (!live.length) return (box.innerHTML = `<p class="empty">No open earthquake markets right now.</p>`);
+  if (!live.length) return (box.innerHTML = `<p class="empty">No earthquake bets open right now.</p>`);
   box.innerHTML = "";
   for (const mk of live) {
     const card = document.createElement("div");
@@ -429,12 +489,12 @@ function renderMarkets(live) {
 function disagreement(mk, binary) {
   if (binary) {
     const { crowd, model } = mk.buckets[0];
-    if (crowd > model * 2 && crowd > 0.005) return `The crowd prices this ${model > 0 ? `${Math.round(crowd / Math.max(model, 1e-4))}×` : "far"} higher than history suggests.`;
-    return "Crowd and history broadly agree.";
+    if (crowd > model * 2 && crowd > 0.005) return `The bettors think this is ${model > 0 ? `${Math.round(crowd / Math.max(model, 1e-4))} times` : "much"} more likely than history does.`;
+    return "The bettors and history mostly agree.";
   }
   const d = mk.buckets.map((b) => ({ ...b, diff: b.crowd - b.model })).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))[0];
-  if (!d || Math.abs(d.diff) < 0.05) return "Crowd and history broadly agree.";
-  return `Biggest disagreement: "${d.label}" — crowd ${fmtPct(d.crowd)}, history ${fmtPct(d.model)}.`;
+  if (!d || Math.abs(d.diff) < 0.05) return "The bettors and history mostly agree.";
+  return `Biggest difference: ${d.label} earthquakes — bettors say ${fmtPct(d.crowd)}, history says ${fmtPct(d.model)}.`;
 }
 
 function drawBuckets(el, mk, binary) {
@@ -467,14 +527,14 @@ function drawBuckets(el, mk, binary) {
       svg.append("path").attr("d", roundBar(x(0), yy, w, bar)).style("fill", css(v));
       svg.append("text").attr("x", x(0) + Math.max(w, 0) + 6).attr("y", yy + bar - 1).text(fmtPct(r[k]));
       svg.append("rect").attr("x", x(0)).attr("y", yy - 1).attr("width", x(1) - x(0)).attr("height", bar + 2).style("fill", "transparent")
-        .on("mousemove", (ev) => showTip(ev, `<div class="tt-title">${esc(binary ? mk.title : `Outcome "${r.label}"`)}</div>
-          ${keyRow("--s-crowd", "Crowd", fmtPct(r.crowd))}${keyRow("--s-model", "History", fmtPct(r.model))}`))
+        .on("mousemove", (ev) => showTip(ev, `<div class="tt-title">${esc(binary ? mk.title : `${r.label} earthquakes`)}</div>
+          ${keyRow("--s-crowd", "Bettors", fmtPct(r.crowd))}${keyRow("--s-model", "History", fmtPct(r.model))}`))
         .on("mouseleave", hideTip);
     });
   });
   el.replaceChildren(svg.node());
   if (!el.nextElementSibling?.classList.contains("legend")) {
-    el.insertAdjacentHTML("afterend", `<div class="legend"><span class="key"><span class="dot" style="background:var(--s-crowd)"></span>Crowd (Polymarket)</span><span class="key"><span class="dot" style="background:var(--s-model)"></span>History says</span></div>`);
+    el.insertAdjacentHTML("afterend", `<div class="legend"><span class="key"><span class="dot" style="background:var(--s-crowd)"></span>Bettors (Polymarket)</span><span class="key"><span class="dot" style="background:var(--s-model)"></span>History</span></div>`);
   }
 }
 
@@ -484,10 +544,10 @@ function renderTable(markets) {
     .map((m) => {
       const crowdP = m.crowd[m.outcome];
       const modelP = m.model[m.outcome];
-      const closer = m.modelBrier < m.crowdBrier ? "History" : m.crowdBrier < m.modelBrier ? "Crowd" : "Tie";
+      const closer = m.modelBrier < m.crowdBrier ? "History" : m.crowdBrier < m.modelBrier ? "Bettors" : "Tie";
       return `<tr><td>${fmtDate(m.start)}–${fmtDate(m.end - 1)}</td>
-        <td><a href="${esc(m.url)}" target="_blank" rel="noopener">M${m.minmag}+ count</a></td>
-        <td>${m.actual} quakes ("${esc(m.outcomeLabel)}")</td>
+        <td><a href="${esc(m.url)}" target="_blank" rel="noopener">How many of magnitude ${m.minmag}+</a></td>
+        <td>${m.actual} earthquakes</td>
         <td class="n">${fmtPct(crowdP)}</td><td class="n">${fmtPct(modelP)}</td><td>${closer}</td></tr>`;
     })
     .join("");
@@ -498,6 +558,7 @@ function renderAll() {
   const s = state.snap;
   if (!s) return;
   renderTiles(s);
+  renderNews(s.news);
   renderMap(s.seen.events);
   renderScatter(s.seen.events);
   renderLists(s.seen.events);
