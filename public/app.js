@@ -65,7 +65,16 @@ const keyRow = (varName, k, v) => `<div class="tt-row"><span class="tt-key"><i s
 async function load() {
   try {
     const r = await fetch("/api/snapshot", { cache: "no-cache" });
-    if (r.ok) return { snap: await r.json(), fallback: false };
+    if (r.ok) {
+      const snap = await r.json();
+      // A section the live collector hasn't produced yet: borrow it from the bundled copy.
+      const missing = ["news", "notice", "predictions"].filter((k) => !snap[k]);
+      if (missing.length) {
+        const b = await fetch("data/snapshot.json").then((x) => x.json()).catch(() => ({}));
+        for (const k of missing) snap[k] = b[k] || null;
+      }
+      return { snap, fallback: false };
+    }
   } catch {}
   const r = await fetch("data/snapshot.json");
   return { snap: await r.json(), fallback: true };
