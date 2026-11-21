@@ -23,6 +23,8 @@ export default async () => {
     maxNewRaces: 3,
     maxNewScored: 4,
     maxNewBets: 6,
+    maxSocial: 10,
+    gdeltBudgetMs: 7000,
     maxWiki: 10,
     wikiBudgetMs: 18000, // stop new Wikipedia lookups after 18 s; they resume next run
   });

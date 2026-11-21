@@ -31,6 +31,10 @@ const { snapshot: snap, caches } = await build({
   maxNewRaces: 200,
   maxNewScored: 500,
   maxNewBets: 400,
+  maxSocial: 60,
+  withWikiWorld: true,
+  seedMarkets: true,
+  gdeltSeedHours: +(process.env.GDELT_SEED_HOURS || 24),
   maxWiki: 200,
   closedPages: 6,
 });

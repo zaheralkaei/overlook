@@ -67,9 +67,48 @@
             <ol id="mostread" class="rank reads"></ol>
           </div>
         </div>
+        <div class="grid-2 news-grid world-row">
+          <figure class="card">
+            <figcaption class="card-head">
+              <h3>The mood of the world's news, last 24 hours</h3>
+              <p class="card-sub">Each circle is a region. Its size is how much news there is about it; its colour is whether that news is mostly bad or good. Hover a circle to read it.</p>
+            </figcaption>
+            <div class="pills small" id="mood-view" role="group" aria-label="Map view"></div>
+            <div id="mood-map" class="chart map"></div>
+            <div class="legend" id="mood-legend"></div>
+          </figure>
+          <div class="card">
+            <h3 class="list-title">Most covered places</h3>
+            <p class="card-sub">Places mentioned in the most news articles in the last 24 hours (GDELT, 100+ languages)</p>
+            <ol id="places" class="rank"></ol>
+          </div>
+        </div>
+
+        <div class="grid-2 news-grid">
+          <div class="card">
+            <h3 class="list-title">Same day, different worlds</h3>
+            <p class="card-sub" id="ww-date">What people in each country read most on Wikipedia</p>
+            <div class="pills small" id="country-pills" role="group" aria-label="Country"></div>
+            <div id="world-reads"></div>
+          </div>
+          <div class="card">
+            <h3 class="list-title">Trending on social media</h3>
+            <p class="card-sub">What people are talking about right now on Bluesky</p>
+            <ol id="social-trends" class="rank"></ol>
+          </div>
+        </div>
+
         <h3 class="sub-title">What people are betting on right now</h3>
         <p class="card-sub sub-note">The world-event bets with the most money traded in the last 24 hours (sports and crypto prices left out). The percentage is the chance the bettors give it.</p>
         <div class="bets" id="bets"></div>
+
+        <figure class="card agree-card">
+          <figcaption class="card-head">
+            <h3>Do the betting sites agree?</h3>
+            <p class="card-sub">The same questions on Polymarket and Kalshi. Click a row to open both.</p>
+          </figcaption>
+          <div id="agree" class="chart"></div>
+        </figure>
       </div>
     </section>
 
@@ -82,15 +121,28 @@
           <p class="sec-sub">
             Every disaster happening now gets two scores from 0 to 100: <strong>how bad it is</strong>
             (official alert level and how many people are affected) and <strong>how much attention it gets</strong>
-            (news articles and Wikipedia readers). Bad but quiet means <strong>ignored</strong>.
+            (news, world news, Wikipedia readers and social media — you choose which count). Bad but quiet means <strong>ignored</strong>.
+            Click any disaster to see what it is and what is happening.
           </p>
         </header>
+
+        <div class="card controls">
+          <div class="ctl-row">
+            <span class="ctl-label">Measure attention with</span>
+            <div class="pills" id="att-sources" role="group" aria-label="Attention sources"></div>
+          </div>
+          <div class="ctl-row">
+            <span class="ctl-label">Show</span>
+            <div class="pills" id="type-filter" role="group" aria-label="Type of disaster"></div>
+          </div>
+          <p class="card-sub" id="att-note"></p>
+        </div>
 
         <div class="grid-2">
           <figure class="card">
             <figcaption class="card-head">
               <h3>Where it is happening</h3>
-              <p class="card-sub">Bigger dot = worse disaster · red = ignored, blue = lots of attention</p>
+              <p class="card-sub">Click any dot to see what is happening there</p>
             </figcaption>
             <div id="map" class="chart map"></div>
             <div class="legend" id="gap-legend"></div>
@@ -114,6 +166,15 @@
             <ol id="list-noticed" class="rank"></ol>
           </div>
         </div>
+
+        <figure class="card funding-card">
+          <figcaption class="card-head">
+            <h3>Aid money: which crises get funded?</h3>
+            <p class="card-sub">UN humanitarian appeals this year: the bar shows how much of the money asked for has actually arrived</p>
+          </figcaption>
+          <div class="pills small" id="fund-sort" role="group" aria-label="Sort appeals"></div>
+          <div id="funding" class="chart"></div>
+        </figure>
       </div>
     </section>
 
@@ -132,18 +193,20 @@
 
         <figure class="card">
           <figcaption class="card-head">
-            <h3>Time until the first news article, by type of disaster</h3>
-            <p class="card-sub">Each dot is one disaster from the last few months. The bar marks the usual (middle) time.</p>
+            <h3>Time until each type of disaster is first noticed</h3>
+            <p class="card-sub">Each dot is one disaster from the last few months. The bar marks the usual (middle) time. Click a dot for details.</p>
           </figcaption>
+          <div class="ctl-row tight"><span class="ctl-label">Noticed by</span><div class="pills" id="notice-src" role="group" aria-label="Who noticed"></div></div>
           <div id="notice" class="chart"></div>
         </figure>
 
         <h3 class="sub-title">Earthquakes: who reacts first?</h3>
+        <div class="ctl-row tight"><span class="ctl-label">Compare</span><div class="pills" id="racers" role="group" aria-label="Who to compare"></div></div>
         <div class="board" id="board"></div>
         <figure class="card">
           <figcaption class="card-head">
             <h3>Earthquake by earthquake</h3>
-            <p class="card-sub">Each row is one earthquake. Dots show when each one reacted. Further right = later.</p>
+            <p class="card-sub">Each row is one earthquake. Marks show when each one reacted; further right = later. Click a row for details.</p>
           </figcaption>
           <div class="legend" id="race-legend"></div>
           <div id="races" class="chart races"></div>
@@ -159,12 +222,14 @@
           <p class="kicker"><span class="num">04</span> Right</p>
           <h2>Do bettors predict the future well?</h2>
           <p class="sec-sub">
-            On Polymarket people bet real money on elections, wars, the economy, technology, sports and more.
-            For every bet that has been settled, we look at what the bettors believed <strong>one week before
-            the answer was known</strong>, and check what really happened.
+            On prediction sites people bet on elections, wars, the economy, technology, sports and more —
+            with real money on Polymarket and Kalshi, and with play money on Manifold. For every settled bet we look
+            at what the bettors believed <strong>one week before the answer was known</strong>, and check what really happened.
+            Switch platforms on and off to compare them.
           </p>
         </header>
 
+        <div class="ctl-row tight"><span class="ctl-label">Platforms</span><div class="pills" id="platforms" role="group" aria-label="Prediction platforms"></div></div>
         <div class="grid-2 even">
           <figure class="card">
             <figcaption class="card-head">
@@ -176,15 +241,16 @@
           <figure class="card">
             <figcaption class="card-head">
               <h3>When bettors say "70% likely", does it happen 70% of the time?</h3>
-              <p class="card-sub">Dots on the line = honest odds. Bigger dot = more bets.</p>
+              <p class="card-sub">Dots on the line = honest odds. Bigger dot = more bets. Hover a dot to read it.</p>
             </figcaption>
+            <div class="legend" id="calib-legend"></div>
             <div id="calib" class="chart"></div>
           </figure>
         </div>
 
         <div class="card upsets-card">
           <h3 class="list-title">Biggest surprises</h3>
-          <p class="card-sub">The bettors were confident a week before, and they were wrong</p>
+          <p class="card-sub">The bettors were confident a week before, and they were wrong. Click one to read more.</p>
           <ol id="upsets" class="rank"></ol>
         </div>
 
@@ -230,28 +296,32 @@
         <div class="grid-3 grid-4">
           <div>
             <h3>News</h3>
-            <p>Top stories come from Wikipedia's "In the news" box. Reading numbers are yesterday's views on English Wikipedia. Bets come from Polymarket: the percentage is the price of a "yes", which works like the chance bettors give it.</p>
+            <p>Top stories come from Wikipedia's "In the news" box, with background from each story's Wikipedia page. "What people read" uses Wikipedia page views, overall and per country. The news mood map uses the GDELT Project, which reads news in over 100 languages every 15 minutes and scores how positive or negative it is. Social media trends come from Bluesky.</p>
+            <p>Bets come from Polymarket and Kalshi: the percentage is the price of a "yes", which works like the chance the bettors give it.</p>
           </div>
           <div>
             <h3>Ignored</h3>
             <p><strong>How bad</strong>: the official alert (green, orange or red) from the UN and EU disaster system GDACS, plus, for earthquakes, how many people felt strong shaking.</p>
-            <p><strong>Attention</strong>: news articles about the disaster (counted by the EU's Europe Media Monitor) and readers of its Wikipedia page. If there is no record at all, we say "no data" instead of guessing.</p>
+            <p><strong>Attention</strong>: you choose the sources. News articles (EU Europe Media Monitor), world news (GDELT), Wikipedia readers and social media posts (Bluesky) are each scored 0–100 on a log scale and averaged. If a source has no record, it is left out rather than counted as zero.</p>
+            <p><strong>Aid money</strong>: the UN's Financial Tracking Service (OCHA FTS).</p>
           </div>
           <div>
             <h3>First</h3>
-            <p>For each disaster, the clock starts when the alert system says it started, and stops at the first news article about it. For earthquakes, the start comes from the US Geological Survey, down to the second. <strong>Wikipedia</strong>: when the event's own page was created. <strong>Betting</strong>: the first time a related Polymarket bet moved by 5 points or more and stayed there for 30 minutes.</p>
+            <p>For each disaster, the clock starts when the alert system says it started. For earthquakes the start comes from the US Geological Survey, down to the second. <strong>People who felt it</strong>: first report in the EMSC LastQuake app. <strong>Social media</strong>: first matching Bluesky post. <strong>News</strong>: first article. <strong>Wikipedia</strong>: when the event's page was created. <strong>Betting</strong>: first time a related Polymarket bet moved 5+ points and stayed there for 30 minutes.</p>
           </div>
           <div>
             <h3>Right</h3>
-            <p>We take settled Polymarket bets from the last 6 months with real money on them, and read the odds <strong>one week before</strong> the answer was known. The <strong>favourite</strong> is the option with the highest odds (for yes/no bets, whichever side was above 50%).</p>
-            <p>Earthquake test: each side gets a <strong>miss score</strong> each week. 0 means it was certain of the right answer, and higher means further off.</p>
+            <p>We take settled bets from the last 6 months with real participation and read the odds <strong>one week before</strong> the answer was known. The <strong>favourite</strong> is the option with the highest odds. Polymarket and Kalshi use real money; Manifold uses play money.</p>
+            <p>Earthquake test: each side gets a <strong>miss score</strong> each week. 0 means it was certain of the right answer; higher means further off.</p>
           </div>
         </div>
         <p class="sources">
           Data: <a href="https://www.gdacs.org/">GDACS</a> · <a href="https://emm.newsbrief.eu/">Europe Media Monitor</a> ·
-          <a href="https://earthquake.usgs.gov/">USGS</a> · <a href="https://www.wikipedia.org/">Wikipedia</a> ·
-          <a href="https://polymarket.com/">Polymarket</a>. Updated every 30 minutes.
-          Overlook is not connected to any of them, and nothing here is betting or money advice.
+          <a href="https://www.gdeltproject.org/">GDELT Project</a> · <a href="https://earthquake.usgs.gov/">USGS</a> ·
+          <a href="https://www.emsc-csem.org/">EMSC</a> · <a href="https://fts.unocha.org/">OCHA FTS</a> ·
+          <a href="https://www.wikipedia.org/">Wikipedia</a> · <a href="https://bsky.app/">Bluesky</a> ·
+          <a href="https://polymarket.com/">Polymarket</a> · <a href="https://kalshi.com/">Kalshi</a> · <a href="https://manifold.markets/">Manifold</a>.
+          Updated every 30 minutes. Overlook is not connected to any of them, and nothing here is betting or money advice.
         </p>
       </div>
     </section>
