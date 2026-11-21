@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Overlook — what the world sees, misses, and sees coming</title>
+  <meta name="description" content="A live monitor of the attention gap: which disasters the world overlooks, who notices first (news, Wikipedia or betting markets), and who predicts best." />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="#" aria-label="Overlook home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 20 Q16 4 30 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="16" cy="17" r="4.2" fill="currentColor" />
+          <path d="M2 25 H30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".45" />
+        </svg>
+        <span>Overlook</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#seen">Seen</a>
+        <a href="#first">First</a>
+        <a href="#right">Right</a>
+        <a href="#method">Method</a>
+      </nav>
+      <p class="updated" id="updated" aria-live="polite">Loading…</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <h1>What the world <em>sees</em>, <em>misses</em>, and <em>sees coming</em>.</h1>
+      <p class="lede">
+        Overlook watches real-world events as they happen and asks three questions:
+        did anyone notice, who noticed first, and who predicted it right?
+      </p>
+      <div class="tiles" id="tiles">
+        <div class="tile skeleton"></div><div class="tile skeleton"></div><div class="tile skeleton"></div>
+      </div>
+    </section>
+
+    <!-- SEEN -->
+    <section id="seen" class="band">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker"><span class="num">01</span> Seen</p>
+          <h2>Did the world notice?</h2>
+          <p class="sec-sub">
+            Every current disaster tracked by the UN/EU alert system, scored twice: how severe it is
+            (alert level and people exposed) and how much attention it got (news articles worldwide
+            and Wikipedia readers). Below the line means <strong>overlooked</strong>.
+          </p>
+        </header>
+
+        <div class="grid-2">
+          <figure class="card">
+            <figcaption class="card-head">
+              <h3>Where it is happening</h3>
+              <p class="card-sub">Dot size is severity, colour is the attention gap</p>
+            </figcaption>
+            <div id="map" class="chart map"></div>
+            <div class="legend" id="gap-legend"></div>
+          </figure>
+          <figure class="card">
+            <figcaption class="card-head">
+              <h3>Severity vs attention</h3>
+              <p class="card-sub">The diagonal is "attention matches severity"</p>
+            </figcaption>
+            <div id="scatter" class="chart"></div>
+          </figure>
+        </div>
+
+        <div class="grid-2 lists">
+          <div class="card">
+            <h3 class="list-title"><span class="swatch sw-over"></span>Most overlooked right now</h3>
+            <ol id="list-overlooked" class="rank"></ol>
+          </div>
+          <div class="card">
+            <h3 class="list-title"><span class="swatch sw-under"></span>Getting the most attention</h3>
+            <ol id="list-noticed" class="rank"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIRST -->
+    <section id="first" class="band alt">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker"><span class="num">02</span> First</p>
+          <h2>Who noticed first?</h2>
+          <p class="sec-sub">
+            Earthquakes start at an exact second, measured by seismometers. For every quake of
+            magnitude 6.5 or more, we time three kinds of human reaction: the first news article,
+            the first Wikipedia article, and the first real move in a betting market.
+          </p>
+        </header>
+        <div class="board" id="board"></div>
+        <figure class="card">
+          <figcaption class="card-head">
+            <h3>The races</h3>
+            <p class="card-sub">Time after the quake, on a stretched scale (minutes are wide, days are narrow)</p>
+          </figcaption>
+          <div class="legend" id="race-legend"></div>
+          <div id="races" class="chart races"></div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section id="right" class="band">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker"><span class="num">03</span> Right</p>
+          <h2>Who called it?</h2>
+          <p class="sec-sub">
+            People bet real money on how many earthquakes will happen. We put the crowd against the
+            simplest possible rival: <strong>history</strong>, meaning how often each outcome happened
+            in comparable stretches of time over the past 20 years. Then we score both on what really happened.
+          </p>
+        </header>
+
+        <div class="grid-2 wide-left">
+          <figure class="card">
+            <figcaption class="card-head">
+              <h3>Running score</h3>
+              <p class="card-sub">Average Brier score over all resolved weekly markets — lower is better</p>
+            </figcaption>
+            <div class="legend" id="score-legend"></div>
+            <div id="scoreline" class="chart"></div>
+          </figure>
+          <div class="card verdict" id="verdict"></div>
+        </div>
+
+        <h3 class="sub-title">Open bets right now</h3>
+        <div class="markets" id="markets"></div>
+
+        <details class="card table-card">
+          <summary>Every resolved market, as a table</summary>
+          <div class="table-scroll">
+            <table id="score-table">
+              <thead>
+                <tr><th>Week</th><th>Market</th><th>What happened</th><th class="n">Crowd gave it</th><th class="n">History gave it</th><th>Closer</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- METHOD -->
+    <section id="method" class="band alt">
+      <div class="wrap method">
+        <header class="sec-head">
+          <p class="kicker"><span class="num">04</span> Method</p>
+          <h2>How the numbers are made</h2>
+        </header>
+        <div class="grid-3">
+          <div>
+            <h3>Seen</h3>
+            <p><strong>Severity</strong> starts from the GDACS alert level (green 15, orange 50, red 75), which already reflects population and vulnerability. Earthquakes add up to 25 points for people in strong shaking.</p>
+            <p><strong>Attention</strong> combines news articles linked to the event by the Europe Media Monitor (60%) and readers of its English Wikipedia article (40%), both on a log scale. Events with no coverage record at all are shown as unknown, never as zero.</p>
+          </div>
+          <div>
+            <h3>First</h3>
+            <p>The clock starts at the quake's origin time from USGS. <strong>News</strong>: earliest article linked to the event at least a minute later. <strong>Wikipedia</strong>: creation time of a dedicated article. <strong>Market</strong>: first move of 5+ percentage points in a related Polymarket earthquake market that still holds 30 minutes later.</p>
+          </div>
+          <div>
+            <h3>Right</h3>
+            <p>For each weekly market we take the crowd's prices when the week starts and history's odds: the share of all 7-day windows in the prior 20 years with each count. The <strong>Brier score</strong> adds up the squared misses across all outcomes: 0 is perfect, and spreading the odds evenly over every outcome scores about 0.86–0.89 on these markets.</p>
+          </div>
+        </div>
+        <p class="sources">
+          Data: <a href="https://www.gdacs.org/">GDACS</a> · <a href="https://emm.newsbrief.eu/">Europe Media Monitor</a> ·
+          <a href="https://earthquake.usgs.gov/">USGS</a> · <a href="https://www.wikipedia.org/">Wikipedia</a> &amp;
+          <a href="https://wikimedia.org/api/rest_v1/">Wikimedia pageviews</a> · <a href="https://polymarket.com/">Polymarket</a>.
+          Refreshed every 30 minutes. Not affiliated with any of them; nothing here is betting or financial advice.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>Overlook — an experiment in measuring attention. Open source.</p>
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
