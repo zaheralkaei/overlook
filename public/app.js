@@ -94,7 +94,12 @@ function renderTiles(snap) {
       <div class="t-value">${SOURCES[fastest[0]].label}</div>
       <p class="t-note">First in ${fastest[1].wins} of ${lb.races} big earthquakes, usually ${fmtLag(fastest[1].medianLagMin)} after it started.</p></a>`);
   }
-  if (t && t.n) {
+  const pr = snap.predictions;
+  if (pr && pr.n) {
+    tiles.push(`<a class="tile" href="#right"><div class="t-label">Bettors' favourite won</div>
+      <div class="t-value">${Math.round(pr.rate * 100)}% of the time</div>
+      <p class="t-note">Across ${pr.n} settled bets on politics, the economy, tech, sports and more, a week before the answer was known.</p></a>`);
+  } else if (t && t.n) {
     tiles.push(`<a class="tile" href="#right"><div class="t-label">Guesses best</div>
       <div class="t-value">${histBetter ? "History" : "The bettors"}</div>
       <p class="t-note">Closer than ${histBetter ? "the bettors" : "history"} in ${histBetter ? t.modelWins : t.crowdWins} of ${t.n} weeks of earthquake bets.</p></a>`);
@@ -317,8 +322,15 @@ function renderBoard(lb) {
     `<span class="key">Bigger dot = first</span>`;
 }
 
-function renderRaces(races) {
+function renderRaces(allRaces) {
   const el = $("#races");
+  const btn = $("#races-more");
+  const races = state.allRaces ? allRaces : allRaces.slice(0, 10);
+  if (btn) {
+    btn.hidden = allRaces.length <= 10;
+    btn.textContent = state.allRaces ? "Show fewer" : `Show all ${allRaces.length} earthquakes`;
+    btn.onclick = () => { state.allRaces = !state.allRaces; renderRaces(allRaces); };
+  }
   if (!races.length) return el.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "No big earthquakes in this period." }));
   const W = el.clientWidth || 800;
   const narrow = W < 640;
@@ -379,6 +391,138 @@ function raceTip(d, k) {
     ${row("Quake started", fmtDateTime(d.time))}
     ${others}
     <div class="tt-note">${esc(SOURCES[k].long)}: ${esc(s.detail || "")}</div>`;
+}
+
+
+/* ---------- FIRST: notice speed by disaster type ---------- */
+const TYPE_COLOR_NOTE = "--accent";
+const PLURAL = { EQ: "Earthquakes", TC: "Cyclones", FL: "Floods", VO: "Volcanic eruptions", WF: "Wildfires", DR: "Droughts" };
+function renderNotice(notice) {
+  const el = $("#notice");
+  if (!notice || !notice.byType?.length) return (el.innerHTML = `<p class="empty">Not enough disasters recorded yet.</p>`);
+  const types = notice.byType.filter((t) => t.withNews > 0);
+  const W = el.clientWidth || 800;
+  const narrow = W < 640;
+  const labelW = narrow ? 0 : 170;
+  const rowH = narrow ? 64 : 48;
+  const top = 24;
+  const H = top + types.length * rowH + 4;
+  const x = d3.scaleLog([1, 30 * 1440], [labelW + 10, W - 16]).clamp(true);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img")
+    .attr("aria-label", "Time until the first news article for each type of disaster");
+  const ticks = [[1, "1 min"], [10, "10 min"], [60, "1 h"], [360, "6 h"], [1440, "1 day"], [10080, "1 week"], [43200, "1 month"]];
+  for (const [v, l] of narrow ? ticks.filter(([v]) => ![10, 360, 43200].includes(v)) : ticks) {
+    svg.append("line").attr("class", "gridline").attr("x1", x(v)).attr("x2", x(v)).attr("y1", top - 6).attr("y2", H);
+    svg.append("text").attr("x", x(v)).attr("y", 12).attr("text-anchor", "middle").text(l);
+  }
+  const color = css(TYPE_COLOR_NOTE);
+  types.forEach((t, i) => {
+    const y0 = top + i * rowH;
+    const cy = narrow ? y0 + 42 : y0 + rowH / 2;
+    const plural = PLURAL[t.type] || t.label;
+    const usual = `usually ${fmtLag(t.medianNewsMin)}`;
+    if (narrow) {
+      const tx = svg.append("text").attr("x", 0).attr("y", y0 + 16).attr("class", "label-strong").text(plural);
+      tx.append("tspan").attr("class", "label-ink2").attr("dx", 6).style("font-weight", 400).text(usual);
+    } else {
+      svg.append("text").attr("x", 0).attr("y", cy - 3).attr("class", "label-strong").text(plural);
+      svg.append("text").attr("x", 0).attr("y", cy + 13).attr("class", "label-ink2").text(`${usual} · ${t.n} events`);
+    }
+    svg.append("line").attr("class", "baseline").attr("x1", x(1)).attr("x2", x(30 * 1440)).attr("y1", cy).attr("y2", cy);
+    const evs = notice.events.filter((e) => e.type === t.type);
+    evs.forEach((e, k) => {
+      const jitter = ((k * 37) % 9) - 4;
+      svg.append("circle").attr("cx", x(Math.max(1, e.newsLagMin))).attr("cy", cy + jitter).attr("r", 4.5)
+        .style("fill", color).style("opacity", 0.55).style("stroke", css("--surface")).style("stroke-width", 1.5);
+      svg.append("circle").attr("class", "hit").attr("cx", x(Math.max(1, e.newsLagMin))).attr("cy", cy + jitter).attr("r", 9)
+        .on("mousemove", (ev) => showTip(ev, `<div class="tt-title"><span class="badge ${e.alert}">${e.alert}</span>${esc(e.label)}</div>
+          ${row("Started", fmtDate(e.start, { month: "short", day: "numeric", year: "numeric" }))}
+          ${row("First news article", fmtLag(e.newsLagMin) + " later")}
+          ${e.newsSource ? `<div class="tt-note">First by: ${esc(e.newsSource)}</div>` : ""}`))
+        .on("mouseleave", hideTip);
+    });
+    if (t.medianNewsMin != null) {
+      const mx = x(Math.max(1, t.medianNewsMin));
+      svg.append("line").attr("x1", mx).attr("x2", mx).attr("y1", cy - 13).attr("y2", cy + 13)
+        .style("stroke", css("--ink")).style("stroke-width", 3).style("stroke-linecap", "round");
+    }
+  });
+  el.replaceChildren(svg.node());
+}
+
+/* ---------- RIGHT: predictions across all topics ---------- */
+function renderTopics(pr) {
+  const el = $("#topics");
+  if (!pr || !pr.topics?.length) return (el.innerHTML = `<p class="empty">No settled bets yet.</p>`);
+  const list = [...pr.topics].sort((a, b) => b.rate - a.rate);
+  const W = el.clientWidth || 480;
+  const labelW = Math.min(170, W * 0.42);
+  const rowH = 34;
+  const bar = 14;
+  const H = list.length * rowH + 30;
+  const x = d3.scaleLinear([0, 1], [labelW, W - 54]);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", "How often the favourite won, by topic");
+  for (const v of [0, 0.5, 1]) {
+    svg.append("line").attr("class", "gridline").attr("x1", x(v)).attr("x2", x(v)).attr("y1", 0).attr("y2", H - 22);
+    svg.append("text").attr("x", x(v)).attr("y", H - 6).attr("text-anchor", "middle").text(`${v * 100}%`);
+  }
+  const roundBar = (x0, y0, w, h) => {
+    const r = Math.min(4, w, h / 2);
+    return w <= 0.5 ? "" : `M${x0},${y0} H${x0 + w - r} Q${x0 + w},${y0} ${x0 + w},${y0 + r} V${y0 + h - r} Q${x0 + w},${y0 + h} ${x0 + w - r},${y0 + h} H${x0} Z`;
+  };
+  list.forEach((t, i) => {
+    const y0 = i * rowH + 6;
+    svg.append("text").attr("x", labelW - 10).attr("y", y0 + bar - 2).attr("text-anchor", "end").attr("class", "label-strong").text(t.label);
+    svg.append("path").attr("d", roundBar(x(0), y0, x(t.rate) - x(0), bar)).style("fill", css("--accent"));
+    svg.append("text").attr("x", x(t.rate) + 6).attr("y", y0 + bar - 2).attr("class", "label-ink2").text(`${Math.round(t.rate * 100)}%`);
+    svg.append("text").attr("x", labelW - 10).attr("y", y0 + bar + 12).attr("text-anchor", "end").text(`${t.n} bets`);
+    svg.append("rect").attr("x", 0).attr("y", y0 - 4).attr("width", W).attr("height", rowH).style("fill", "transparent")
+      .on("mousemove", (ev) => showTip(ev, `<div class="tt-title">${esc(t.label)}</div>${row("Settled bets", t.n)}${row("Favourite won", `${t.favouriteWon} (${Math.round(t.rate * 100)}%)`)}`))
+      .on("mouseleave", hideTip);
+  });
+  svg.append("line").attr("class", "baseline").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 0).attr("y2", H - 22);
+  el.replaceChildren(svg.node());
+  el.insertAdjacentHTML("beforeend", `<p class="card-sub">Overall: the favourite won ${pr.favouriteWon} of ${pr.n} bets (${Math.round(pr.rate * 100)}%). Small topics can swing a lot.</p>`);
+}
+
+function renderCalib(pr) {
+  const el = $("#calib");
+  const data = pr?.calibration || [];
+  if (data.length < 3) return (el.innerHTML = `<p class="empty">Not enough settled bets yet.</p>`);
+  const W = el.clientWidth || 480;
+  const H = Math.min(360, Math.max(260, W * 0.72));
+  const m = { t: 12, r: 14, b: 40, l: 44 };
+  const x = d3.scaleLinear([0, 1], [m.l, W - m.r]);
+  const y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+  const r = d3.scaleSqrt([0, d3.max(data, (d) => d.n)], [4, 14]);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", "How often predictions came true, by predicted chance");
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    svg.append("line").attr("class", "gridline").attr("x1", x(0)).attr("x2", x(1)).attr("y1", y(v)).attr("y2", y(v));
+    svg.append("text").attr("x", m.l - 8).attr("y", y(v) + 4).attr("text-anchor", "end").text(`${v * 100}%`);
+    svg.append("text").attr("x", x(v)).attr("y", H - m.b + 18).attr("text-anchor", "middle").text(`${v * 100}%`);
+  }
+  svg.append("line").attr("x1", x(0)).attr("y1", y(0)).attr("x2", x(1)).attr("y2", y(1)).style("stroke", css("--axis")).style("stroke-width", 1.5);
+  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 4).attr("text-anchor", "middle").text("What bettors said →");
+  svg.append("text").attr("transform", `translate(11,${(m.t + H - m.b) / 2}) rotate(-90)`).attr("text-anchor", "middle").text("How often it happened →");
+  svg.append("path").datum(data).attr("d", d3.line().x((d) => x(d.predicted)).y((d) => y(d.happened)))
+    .style("fill", "none").style("stroke", css("--accent")).style("stroke-width", 2).style("opacity", 0.5);
+  svg.append("g").selectAll("circle").data(data).join("circle")
+    .attr("cx", (d) => x(d.predicted)).attr("cy", (d) => y(d.happened)).attr("r", (d) => r(d.n))
+    .style("fill", css("--accent")).style("stroke", css("--surface")).style("stroke-width", 2)
+    .on("mousemove", (ev, d) => showTip(ev, `<div class="tt-title">Bettors said ${Math.round(d.lo * 100)}–${Math.round(d.hi * 100)}%</div>
+      ${row("Average they said", fmtPct(d.predicted))}${row("It happened", fmtPct(d.happened))}${row("Number of predictions", d.n)}`))
+    .on("mouseleave", hideTip);
+  el.replaceChildren(svg.node());
+}
+
+function renderUpsets(pr) {
+  const ol = $("#upsets");
+  const list = pr?.upsets || [];
+  ol.innerHTML = list.length
+    ? list.map((u) => `<li><span class="r-name"><a href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.title)}</a>
+        <span class="r-meta">Bettors said ${esc(u.favourite)} (${fmtPct(u.favouriteChance)}) · it was ${esc(u.winner)} · settled ${fmtDate(u.closed)}</span></span>
+        <span class="r-score"><b>${fmtPct(u.favouriteChance)}</b>sure</span></li>`).join("")
+    : `<li class="empty">No big surprises in this period.</li>`;
 }
 
 /* ---------- RIGHT ---------- */
@@ -562,6 +706,10 @@ function renderAll() {
   renderMap(s.seen.events);
   renderScatter(s.seen.events);
   renderLists(s.seen.events);
+  renderNotice(s.notice);
+  renderTopics(s.predictions);
+  renderCalib(s.predictions);
+  renderUpsets(s.predictions);
   renderBoard(s.first.leaderboard);
   renderRaces(s.first.races || []);
   renderScoreline(s.right.scorecard.totals);

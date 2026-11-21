@@ -30,6 +30,7 @@ const { snapshot: snap, caches } = await build({
   store,
   maxNewRaces: 200,
   maxNewScored: 500,
+  maxNewBets: 400,
   maxWiki: 200,
   closedPages: 6,
 });

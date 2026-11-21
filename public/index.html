@@ -122,13 +122,23 @@
       <div class="wrap">
         <header class="sec-head">
           <p class="kicker"><span class="num">03</span> First</p>
-          <h2>Who hears about it first?</h2>
+          <h2>How fast does the world notice?</h2>
           <p class="sec-sub">
-            Earthquakes have an exact start time, down to the second. For every big one, we check who
-            reacted first: <strong>news websites</strong>, <strong>Wikipedia editors</strong>, or
-            <strong>people betting money</strong> on Polymarket.
+            When something happens, how long until the first news article appears? It depends a lot on
+            what kind of event it is. And for earthquakes, which start at an exact second, we race
+            <strong>news websites</strong>, <strong>Wikipedia editors</strong> and <strong>people betting money</strong>.
           </p>
         </header>
+
+        <figure class="card">
+          <figcaption class="card-head">
+            <h3>Time until the first news article, by type of disaster</h3>
+            <p class="card-sub">Each dot is one disaster from the last few months. The bar marks the usual (middle) time.</p>
+          </figcaption>
+          <div id="notice" class="chart"></div>
+        </figure>
+
+        <h3 class="sub-title">Earthquakes: who reacts first?</h3>
         <div class="board" id="board"></div>
         <figure class="card">
           <figcaption class="card-head">
@@ -137,6 +147,7 @@
           </figcaption>
           <div class="legend" id="race-legend"></div>
           <div id="races" class="chart races"></div>
+          <button class="more" id="races-more" type="button" hidden>Show all earthquakes</button>
         </figure>
       </div>
     </section>
@@ -146,14 +157,39 @@
       <div class="wrap">
         <header class="sec-head">
           <p class="kicker"><span class="num">04</span> Right</p>
-          <h2>Who guesses the future best?</h2>
+          <h2>Do bettors predict the future well?</h2>
           <p class="sec-sub">
-            Every week, people bet money on how many earthquakes will happen. We compare their guesses
-            with a very simple rival: <strong>history</strong>, which just looks at how often each number
-            happened over the past 20 years. When the week is over, we check who was closer.
+            On Polymarket people bet real money on elections, wars, the economy, technology, sports and more.
+            For every bet that has been settled, we look at what the bettors believed <strong>one week before
+            the answer was known</strong>, and check what really happened.
           </p>
         </header>
 
+        <div class="grid-2 even">
+          <figure class="card">
+            <figcaption class="card-head">
+              <h3>How often the bettors' favourite won</h3>
+              <p class="card-sub">By topic, one week before the answer was known</p>
+            </figcaption>
+            <div id="topics" class="chart"></div>
+          </figure>
+          <figure class="card">
+            <figcaption class="card-head">
+              <h3>When bettors say "70% likely", does it happen 70% of the time?</h3>
+              <p class="card-sub">Dots on the line = honest odds. Bigger dot = more bets.</p>
+            </figcaption>
+            <div id="calib" class="chart"></div>
+          </figure>
+        </div>
+
+        <div class="card upsets-card">
+          <h3 class="list-title">Biggest surprises</h3>
+          <p class="card-sub">The bettors were confident a week before, and they were wrong</p>
+          <ol id="upsets" class="rank"></ol>
+        </div>
+
+        <h3 class="sub-title">Special test: bettors vs history, on earthquakes</h3>
+        <p class="card-sub sub-note">Every week people bet on how many earthquakes will happen. Their rival only looks at how often each number happened over the past 20 years. Who has been closer?</p>
         <div class="grid-2 wide-left">
           <figure class="card">
             <figcaption class="card-head">
@@ -166,11 +202,12 @@
           <div class="card verdict" id="verdict"></div>
         </div>
 
-        <h3 class="sub-title">This week's earthquake bets</h3>
-        <div class="markets" id="markets"></div>
-
         <details class="card table-card">
-          <summary>See every finished week</summary>
+          <summary>This week's earthquake bets</summary>
+          <div class="markets inner" id="markets"></div>
+        </details>
+        <details class="card table-card">
+          <summary>Every finished earthquake week</summary>
           <div class="table-scroll">
             <table id="score-table">
               <thead>
@@ -202,11 +239,12 @@
           </div>
           <div>
             <h3>First</h3>
-            <p>The clock starts when the earthquake starts (from the US Geological Survey). <strong>News</strong>: the first article about it. <strong>Wikipedia</strong>: when its own page was created. <strong>Betting</strong>: the first time a related Polymarket bet moved by 5 points or more and stayed there for 30 minutes.</p>
+            <p>For each disaster, the clock starts when the alert system says it started, and stops at the first news article about it. For earthquakes, the start comes from the US Geological Survey, down to the second. <strong>Wikipedia</strong>: when the event's own page was created. <strong>Betting</strong>: the first time a related Polymarket bet moved by 5 points or more and stayed there for 30 minutes.</p>
           </div>
           <div>
             <h3>Right</h3>
-            <p>At the start of each week we save the bettors' chances and history's chances for every possible number of earthquakes. After the week, each side gets a <strong>miss score</strong>: 0 means it was certain of the right answer, and higher numbers mean it was further off. Spreading the chances evenly over every option scores about 0.9.</p>
+            <p>We take settled Polymarket bets from the last 6 months with real money on them, and read the odds <strong>one week before</strong> the answer was known. The <strong>favourite</strong> is the option with the highest odds (for yes/no bets, whichever side was above 50%).</p>
+            <p>Earthquake test: each side gets a <strong>miss score</strong> each week. 0 means it was certain of the right answer, and higher means further off.</p>
           </div>
         </div>
         <p class="sources">

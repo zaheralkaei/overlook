@@ -22,6 +22,7 @@ export default async () => {
     seedCaches,
     maxNewRaces: 3,
     maxNewScored: 4,
+    maxNewBets: 6,
     maxWiki: 10,
     wikiBudgetMs: 18000, // stop new Wikipedia lookups after 18 s; they resume next run
   });
