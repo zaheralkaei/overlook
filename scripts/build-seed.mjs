@@ -1,29 +1,16 @@
 // Run a full collection locally (no time limit) and write the result to
 // public/data/snapshot.json. That file ships with the site as a fallback and
-// as the starting history for the live Netlify collector.
+// as the starting history when the collector starts with an empty data folder.
 //
 //   npm run seed
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "../lib/build.mjs";
+import { fileStore } from "../lib/filestore.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const cacheDir = join(root, ".cache");
-
-const store = {
-  async get(key) {
-    try {
-      return JSON.parse(await readFile(join(cacheDir, `${key}.json`), "utf8"));
-    } catch {
-      return null;
-    }
-  },
-  async set(key, value) {
-    await mkdir(cacheDir, { recursive: true });
-    await writeFile(join(cacheDir, `${key}.json`), JSON.stringify(value));
-  },
-};
+const store = fileStore(join(root, ".cache"));
 
 const t = Date.now();
 const { snapshot: snap, caches } = await build({

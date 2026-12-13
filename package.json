@@ -2,14 +2,12 @@
   "name": "overlook",
   "version": "0.1.0",
   "private": true,
-  "description": "What the world sees, misses, and sees coming.",
+  "description": "What the world sees, misses, and predicts.",
   "type": "module",
   "scripts": {
+    "collect": "node scripts/collect.mjs",
     "seed": "node scripts/build-seed.mjs",
     "dev": "node scripts/serve.mjs"
-  },
-  "dependencies": {
-    "@netlify/blobs": "^8.1.0"
   },
   "engines": {
     "node": ">=20"

@@ -1,5 +1,6 @@
 // Minimal static server for local preview (no Netlify CLI needed).
-// /api/snapshot returns 404 locally, so the page uses public/data/snapshot.json.
+// /api/snapshot and /api/health serve .data/ (written by `npm run collect`);
+// without it they return 404 and the page uses public/data/snapshot.json.
 //   npm run dev   ->  http://localhost:8888
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -13,7 +14,13 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
 createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname.startsWith("/api/")) {
-    res.writeHead(404).end("not available locally");
+    const name = { "/api/snapshot": "snapshot.json", "/api/health": "health.json" }[url.pathname];
+    try {
+      const body = await readFile(join(root, "..", ".data", name));
+      res.writeHead(200, { "Content-Type": "application/json" }).end(body);
+    } catch {
+      res.writeHead(404).end("not available locally");
+    }
     return;
   }
   const rel = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, "") || "index.html";

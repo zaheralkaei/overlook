@@ -315,7 +315,24 @@ function renderAll() {
   renderVerdict(s.right.scorecard);
   renderMarkets(s.right.live || []);
   renderTable(s.right.scorecard.markets || []);
-  $("#updated").textContent = `Updated ${ago(s.generatedAt)}${state.fromFallback ? " · bundled copy" : ""}`;
+  showUpdated();
+}
+
+/* ---------- freshness ---------- */
+// New data normally arrives every 30-45 min (GitHub starts scheduled runs a little late).
+const STALE_MIN = 90;
+function showUpdated() {
+  const s = state.snap;
+  if (!s) return;
+  $("#updated").textContent = `Updated ${ago(s.generatedAt)}${state.fromFallback ? " · stored copy" : ""}`;
+  const el = $("#stale");
+  const old = (Date.now() - s.generatedAt) / 60000 > STALE_MIN;
+  if (state.fromFallback) {
+    el.textContent = `Live data couldn't be loaded, so this is a stored copy from ${fmtDate(s.generatedAt)}. Try again in a few minutes.`;
+  } else if (old) {
+    el.textContent = `Live updates are delayed: this data was collected ${ago(s.generatedAt)}. The page will show newer data as soon as updates resume.`;
+  }
+  el.hidden = !(state.fromFallback || old);
 }
 
 async function main() {
@@ -341,6 +358,16 @@ async function main() {
     t = setTimeout(renderAll, 150);
   });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
-  setInterval(() => state.snap && ($("#updated").textContent = `Updated ${ago(state.snap.generatedAt)}${state.fromFallback ? " · bundled copy" : ""}`), 60000);
+  setInterval(showUpdated, 60000);
+  // Pick up new data while the page stays open.
+  setInterval(async () => {
+    if (document.hidden) return;
+    const { snap, fallback } = await load().catch(() => ({}));
+    if (snap && snap.generatedAt > (state.snap?.generatedAt || 0)) {
+      state.snap = snap;
+      state.fromFallback = fallback;
+      renderAll();
+    }
+  }, 10 * 60000);
 }
 main();

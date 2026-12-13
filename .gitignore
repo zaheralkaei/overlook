@@ -2,3 +2,5 @@ node_modules/
 .cache/
 .netlify/
 .env
+.data/
+.data-test/
