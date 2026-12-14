@@ -4,72 +4,94 @@ import { state, $, css, fmtN, fmtDate, esc, showTip, hideTip, row, pills, roundB
 import * as info from "./info.js";
 import { zoomMap } from "./map.js";
 
-/** Attention sources. Each is turned into a 0-100 score on a log scale (cap = 100). */
+/**
+ * Attention sources. Each is turned into a 0-100 score on a log scale (cap = 100).
+ * total = count since the disaster started; first3d = count in its first 3 days,
+ * the same window for every disaster (so a month-long flood and a two-day storm
+ * are compared fairly). caps[1] is the cap for the 3-day window.
+ */
+const pick = (obj, w) => (obj ? (w === "first3d" ? obj.first3d ?? null : obj.count ?? null) : null);
 export const ATT = {
   news: {
     label: "News articles",
     hint: "Articles about this disaster, counted by the EU's Europe Media Monitor",
-    cap: 3000,
-    get: (e) => (e.news && !e.news.missing ? e.news.count : null),
+    caps: [3000, 1500],
+    get: (e, w) => (e.news && !e.news.missing ? pick(e.news, w) : null),
     unit: "articles",
   },
   gdelt: {
     label: "World news",
     hint: "News in 100+ languages that mentions this kind of disaster near this place (GDELT Project)",
-    cap: 5000,
-    get: (e) => (e.gdelt ? e.gdelt.articles : null),
+    caps: [5000, 2500],
+    get: (e, w) => (e.gdelt ? (w === "first3d" ? e.gdelt.first3d ?? null : e.gdelt.articles) : null),
     unit: "articles",
   },
   outlets: {
     label: "Major outlets",
     hint: "Headlines about it from 20 international news outlets (BBC, Al Jazeera, NYT, DW, Times of India, SCMP…)",
-    cap: 40,
-    get: (e) => (e.outlets ? e.outlets.count : null),
+    caps: [40, 25],
+    get: (e, w) => pick(e.outlets, w),
     unit: "headlines",
-    display: (e) => (e.outlets ? `${e.outlets.count} headlines, ${e.outlets.outlets} outlets` : "no data"),
+    display: (e, w) => (e.outlets && pick(e.outlets, w) != null ? `${pick(e.outlets, w)} headlines${w === "first3d" ? "" : `, ${e.outlets.outlets} outlets`}` : "no data"),
   },
   gnews: {
     label: "Google News",
-    hint: "Articles found by Google News since the disaster started",
-    cap: 100,
-    get: (e) => (e.gnews ? e.gnews.count : null),
+    hint: "Articles found by Google News (it shows at most 100)",
+    caps: [100, 100],
+    get: (e, w) => pick(e.gnews, w),
     unit: "articles",
-    display: (e) => (e.gnews ? `${e.gnews.count}${e.gnews.capped ? "+" : ""} articles, ${e.gnews.sources} sources` : "no data"),
+    display: (e, w) => {
+      const v = pick(e.gnews, w);
+      if (v == null) return "no data";
+      const capped = w === "first3d" ? e.gnews.first3dCapped : e.gnews.capped;
+      return `${v}${capped ? "+" : ""} articles${w === "first3d" ? "" : `, ${e.gnews.sources} sources`}`;
+    },
   },
   wiki: {
     label: "Wikipedia readers",
     hint: "Readers of the event's English Wikipedia page (0 if there is no page)",
-    cap: 500000,
-    get: (e) => (e.wiki ? e.wiki.views : 0),
+    caps: [500000, 250000],
+    get: (e, w) => (e.wiki ? (w === "first3d" ? e.wiki.first3d ?? null : e.wiki.views) : w === "first3d" && e.window?.tooOld ? null : 0),
     unit: "readers",
   },
   social: {
     label: "Social media",
     hint: "Posts on Bluesky about this disaster",
-    cap: 2000,
-    get: (e) => (e.social ? e.social.count : null),
+    caps: [2000, 1000],
+    get: (e, w) => pick(e.social, w),
     unit: "posts",
-    display: (e) => (e.social ? `${e.social.estimated ? "about " : ""}${fmtN(e.social.count)}${e.social.capped ? "+" : ""} posts` : "no data"),
+    display: (e, w) => {
+      const v = pick(e.social, w);
+      return v == null ? "no data" : `${e.social.estimated ? "about " : ""}${fmtN(v)}${e.social.capped && w !== "first3d" ? "+" : ""} posts`;
+    },
   },
+};
+
+/** Windows for counting attention. */
+const WINDOWS = {
+  first3d: { label: "In the first 3 days", hint: "Same window for every disaster: fairest comparison" },
+  total: { label: "Since it started", hint: "Everything so far: long disasters collect more" },
 };
 
 const TYPE_FILTER = [
   ["all", "All disasters"], ["EQ", "Earthquakes"], ["TC", "Cyclones"], ["FL", "Floods"], ["VO", "Volcanoes"], ["WF", "Wildfires"], ["DR", "Droughts"],
 ];
 
-const ui = { sources: { news: true, gdelt: true, outlets: true, gnews: true, wiki: true, social: true }, type: "all", first: true };
+const ui = { sources: { news: true, gdelt: true, outlets: true, gnews: true, wiki: true, social: true }, type: "all", window: "first3d", first: true };
 
-export function sourceScore(key, e) {
-  const v = ATT[key].get(e);
+export function sourceScore(key, e, w = ui.window) {
+  const v = ATT[key].get(e, w);
   if (v == null) return null;
-  return Math.round(Math.min(100, (100 * Math.log10(1 + v)) / Math.log10(1 + ATT[key].cap)));
+  const cap = ATT[key].caps[w === "first3d" ? 1 : 0];
+  return Math.round(Math.min(100, (100 * Math.log10(1 + v)) / Math.log10(1 + cap)));
 }
 
 /** Combined attention from the selected sources that have data (null = unknown). */
-export function attention(e, sources = ui.sources) {
-  const scores = Object.keys(ATT).filter((k) => sources[k]).map((k) => sourceScore(k, e)).filter((s) => s != null);
+export function attention(e, sources = ui.sources, w = ui.window) {
+  if (w === "first3d" && e.window?.tooOld) return null; // started before our sources can see its first days
+  const scores = Object.keys(ATT).filter((k) => sources[k]).map((k) => sourceScore(k, e, w)).filter((s) => s != null);
   // Wikipedia alone (always 0 when no page) is not enough evidence of attention.
-  const informative = Object.keys(ATT).filter((k) => sources[k] && k !== "wiki").some((k) => ATT[k].get(e) != null) || (sources.wiki && e.wiki);
+  const informative = Object.keys(ATT).filter((k) => sources[k] && k !== "wiki").some((k) => ATT[k].get(e, w) != null) || (sources.wiki && e.wiki);
   if (!scores.length || !informative) return null;
   return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
 }
@@ -77,7 +99,9 @@ export function attention(e, sources = ui.sources) {
 function derive(events) {
   return events.map((e) => {
     const att = attention(e);
-    return { ...e, att, g: att == null ? null : e.severity - att };
+    // Still inside its first 3 days: the count is not final yet.
+    const counting = ui.window === "first3d" && !!e.window?.open;
+    return { ...e, att, counting, g: att == null ? null : e.severity - att };
   });
 }
 
@@ -85,7 +109,7 @@ function gapColor() {
   return d3.scaleLinear().domain([-40, 0, 40]).range([css("--div-neg"), css("--div-mid"), css("--div-pos")]).interpolate(d3.interpolateLab).clamp(true);
 }
 const radius = (sev) => 4 + Math.sqrt(Math.max(sev, 1)) * 1.05;
-const verdict = (g) => (g == null ? "no data" : g > 10 ? "ignored" : g < -10 ? "lots of attention" : "about right");
+const verdict = (g, e) => (e?.counting && g != null && g > 10 ? "too early to say (still in its first 3 days)" : g == null ? (ui.window === "first3d" && e?.window?.tooOld ? "started too long ago to compare" : "no data") : g > 10 ? "ignored" : g < -10 ? "lots of attention" : "about right");
 const jitter = (key, n = 7) => {
   let h = 0;
   for (const c of key) h = (h * 31 + c.charCodeAt(0)) | 0;
@@ -98,23 +122,23 @@ function tipHtml(e) {
     <div class="tt-note" style="margin:0 0 6px">${esc(T ? T.name : e.typeLabel)} · started ${fmtDate(e.start)}</div>
     ${row("How bad", `${e.severity} / 100`)}
     ${row("Attention", e.att == null ? "no data" : `${e.att} / 100`)}
-    ${row("Verdict", verdict(e.g))}
+    ${row("Verdict", verdict(e.g, e))}
     <div class="tt-note">Click for details</div>`;
 }
 
 export function openDetails(e) {
   const scores = Object.entries(ATT).map(([k, s]) => {
-    const v = s.get(e);
+    const v = s.get(e, ui.window);
     return {
       key: k,
       label: s.label,
       on: ui.sources[k],
       score: sourceScore(k, e),
-      display: s.display ? s.display(e) : v == null ? "no data" : `${fmtN(v)} ${s.unit}`,
+      display: s.display ? s.display(e, ui.window) : v == null ? "no data" : `${fmtN(v)} ${s.unit}`,
     };
   });
   const funding = state.snap?.funding?.byIso3?.[e.iso3] || null;
-  info.openEvent(e, { scores, attention: attention(e), funding });
+  info.openEvent(e, { scores, attention: attention(e), funding, window: ui.window, windowLabel: WINDOWS[ui.window].label });
 }
 
 /* ---------------- map ---------------- */
@@ -225,19 +249,20 @@ function renderScatter(events) {
     .attr("role", "button")
     .attr("aria-label", (d) => `${d.label}: how bad ${d.severity}, attention ${d.att}`)
     .style("cursor", "pointer")
-    .style("stroke", css("--surface"))
-    .style("stroke-width", 2)
+    // Hollow dot: still in its first 3 days, so its attention can still grow.
+    .style("stroke", (d) => (d.counting ? color(d.g) : css("--surface")))
+    .style("stroke-width", (d) => (d.counting ? 2.5 : 2))
     .on("mousemove", (ev, d) => showTip(ev, tipHtml(d)))
     .on("mouseleave", hideTip)
     .on("click", (ev, d) => { hideTip(); openDetails(d); })
     .on("keydown", (ev, d) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openDetails(d); } })
-    .style("fill", (d) => color(d.g))
+    .style("fill", (d) => (d.counting ? css("--surface") : color(d.g)))
     .transition().duration(500)
     .attr("r", 6)
     .attr("cx", (d) => x(d.severity) + jitter(d.key))
     .attr("cy", (d) => y(d.att));
 
-  const top = pts.filter((e) => e.g > 10).sort((a, b) => b.g - a.g).slice(0, 3);
+  const top = pts.filter((e) => e.g > 10 && !e.counting).sort((a, b) => b.g - a.g).slice(0, 3);
   svg.select("g.labels").selectAll("text").data(top, (d) => d.key).join("text")
     .attr("class", "label-strong")
     .attr("text-anchor", (d) => (x(d.severity) > W * 0.62 ? "end" : "start"))
@@ -246,15 +271,23 @@ function renderScatter(events) {
     .attr("y", (d) => y(d.att) + 4)
     .text((d) => d.label);
 
-  const unknown = events.length - pts.length;
+  const missing = events.filter((e) => e.att == null);
+  const old = ui.window === "first3d" ? missing.filter((e) => e.window?.tooOld).length : 0;
+  const unknown = missing.length - old;
+  const counting = pts.filter((e) => e.counting).length;
+  const parts = [];
+  if (counting) parts.push(`Hollow dots: ${counting} disaster${counting > 1 ? "s are" : " is"} still in the first 3 days, so ${counting > 1 ? "their" : "its"} attention can still grow.`);
+  if (old) parts.push(`${old} started over 30 days ago, before our sources could see ${old > 1 ? "their" : "its"} first days; switch to "Since it started" to see ${old > 1 ? "them" : "it"}.`);
+  if (unknown) parts.push(`${unknown} disaster${unknown > 1 ? "s have" : " has"} no data from the selected sources, so ${unknown > 1 ? "they are" : "it is"} not shown here.`);
   const note = el.querySelector(".card-sub") || el.appendChild(Object.assign(document.createElement("p"), { className: "card-sub" }));
-  note.textContent = unknown ? `${unknown} disaster${unknown > 1 ? "s have" : " has"} no data from the selected sources, so ${unknown > 1 ? "they are" : "it is"} not shown here.` : "";
+  note.textContent = parts.join(" ");
 }
 
 /* ---------------- lists ---------------- */
 function listItem(e) {
   const T = info.TYPES[e.type];
   const bits = [T ? T.name : e.typeLabel, `started ${fmtDate(e.start)}`];
+  if (e.counting) bits.push("still in its first 3 days");
   return `<li><button type="button" class="r-btn" data-key="${esc(e.key)}">
       <span class="r-name"><span class="badge ${e.alert}">${e.alert}</span>${esc(e.label)}<span class="r-meta">${esc(bits.join(" · "))}</span></span>
       <span class="r-score"><b>${e.severity} · ${e.att}</b>bad · attention</span></button></li>`;
@@ -262,7 +295,8 @@ function listItem(e) {
 
 function renderLists(events) {
   const known = events.filter((e) => e.g != null);
-  const over = known.filter((e) => e.g > 5).sort((a, b) => b.g - a.g).slice(0, 6);
+  // Too early to call a disaster ignored while its first 3 days are still running.
+  const over = known.filter((e) => e.g > 5 && !e.counting).sort((a, b) => b.g - a.g).slice(0, 6);
   const noticed = [...known].sort((a, b) => b.att - a.att).slice(0, 6);
   $("#list-overlooked").innerHTML = over.length ? over.map(listItem).join("") : `<li class="empty">Nothing stands out as ignored with these sources.</li>`;
   $("#list-noticed").innerHTML = noticed.map(listItem).join("") || `<li class="empty">No data.</li>`;
@@ -317,6 +351,10 @@ function renderFunding(funding) {
 
 /* ---------------- controls + render ---------------- */
 function controls(rerender) {
+  pills($("#att-window"), Object.entries(WINDOWS).map(([k, w]) => ({ key: k, label: w.label, hint: w.hint, on: ui.window === k })), (next) => {
+    ui.window = Object.keys(next).find((k) => next[k]);
+    rerender();
+  }, { single: true });
   pills($("#att-sources"), Object.entries(ATT).map(([k, s]) => ({ key: k, label: s.label, hint: s.hint, on: ui.sources[k] })), (next) => {
     ui.sources = next;
     rerender();
@@ -335,7 +373,10 @@ function controls(rerender) {
 function describeSelection() {
   const on = Object.keys(ATT).filter((k) => ui.sources[k]).map((k) => ATT[k].label.replace(/^(News|World|Social|Major)/, (w) => w.toLowerCase()));
   const txt = on.length === 1 ? `Attention = ${on[0]} only.` : `Attention = average of ${on.slice(0, -1).join(", ")} and ${on.at(-1)}.`;
-  $("#att-note").textContent = `${txt} Each source is scored 0–100 on a log scale, so going from 10 to 100 articles counts as much as from 100 to 1,000.`;
+  const win = ui.window === "first3d"
+    ? "Counted over each disaster's first 3 days, so long and short disasters are compared fairly; disasters still in their first 3 days are marked, and ones that started over 30 days ago are left out."
+    : "Counted since each disaster started, so long-running ones collect more.";
+  $("#att-note").textContent = `${txt} ${win} Each source is scored 0–100 on a log scale, so going from 10 to 100 articles counts as much as from 100 to 1,000.`;
 }
 
 export function renderSeen(snap) {
@@ -360,5 +401,5 @@ export function renderSeen(snap) {
 
 /** Current attention for tiles etc. */
 export function topIgnored(snap) {
-  return derive(snap.seen.events).filter((e) => e.g != null && e.g > 0).sort((a, b) => b.g - a.g)[0] || null;
+  return derive(snap.seen.events).filter((e) => e.g != null && e.g > 0 && !e.counting).sort((a, b) => b.g - a.g)[0] || null;
 }

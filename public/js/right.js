@@ -1,6 +1,6 @@
 // RIGHT section (all topics): how good are prediction platforms, side by side.
 /* global d3 */
-import { $, css, fmtPct, fmtDate, esc, showTip, hideTip, row, keyRow, pills, roundBar } from "./core.js";
+import { $, css, fmtPct, fmtDate, esc, showTip, hideTip, row, keyRow, pills, roundBar, wilson, MIN_GROUP } from "./core.js";
 import * as info from "./info.js";
 
 export const PLATFORMS = {
@@ -21,8 +21,9 @@ function renderTopics(snap, on) {
   if (!topicKeys.length) return (el.innerHTML = `<p class="empty">No settled bets yet.</p>`);
   const label = (key) => sets.flatMap((s) => s.data.topics).find((t) => t.key === key)?.label || key;
   const avg = (key) => {
-    const vals = sets.map((s) => s.data.topics.find((t) => t.key === key)?.rate).filter((v) => v != null);
-    return vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
+    // topics without enough bets anywhere go last
+    const vals = sets.map((s) => s.data.topics.find((t) => t.key === key)).filter((t) => t && t.n >= MIN_GROUP).map((t) => t.rate);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : -1;
   };
   topicKeys.sort((a, b) => avg(b) - avg(a));
   const W = el.clientWidth || 480;
@@ -49,19 +50,36 @@ function renderTopics(snap, on) {
         svg.append("text").attr("x", x(0) + 6).attr("y", yy + bar - 1).attr("class", "muted-text").text("no data");
         return;
       }
+      if (t.n < MIN_GROUP) {
+        svg.append("text").attr("x", x(0) + 6).attr("y", yy + bar - 1).attr("class", "muted-text").text(`not enough data yet (${t.n} bet${t.n === 1 ? "" : "s"})`);
+        return;
+      }
+      const [lo, hi] = wilson(t.favouriteWon, t.n);
       svg.append("path").attr("d", roundBar(x(0), yy, x(t.rate) - x(0), bar)).style("fill", css(PLATFORMS[s.k].color));
-      svg.append("text").attr("x", x(t.rate) + 6).attr("y", yy + bar - 1).attr("class", "label-ink2").text(`${Math.round(t.rate * 100)}%`);
+      // likely range (95%) as a thin line over the bar
+      svg.append("line").attr("x1", x(lo)).attr("x2", x(hi)).attr("y1", yy + bar / 2).attr("y2", yy + bar / 2).style("stroke", css("--ink")).style("stroke-width", 1.5).style("opacity", 0.55);
+      svg.append("text").attr("x", Math.max(x(t.rate), x(hi)) + 6).attr("y", yy + bar - 1).attr("class", "label-ink2").text(`${Math.round(t.rate * 100)}%`);
     });
     svg.append("rect").attr("x", 0).attr("y", y0 - 4).attr("width", W).attr("height", rowH - 4).style("fill", "transparent")
       .on("mousemove", (ev) => showTip(ev, `<div class="tt-title">${esc(label(tk))}</div>${sets.map((s) => {
         const t = s.data.topics.find((tt) => tt.key === tk);
-        return keyRow(PLATFORMS[s.k].color, PLATFORMS[s.k].label, t ? `${t.favouriteWon} of ${t.n} (${Math.round(t.rate * 100)}%)` : "no data");
-      }).join("")}<div class="tt-note">How often the option the bettors liked most, a week before, turned out right.</div>`))
+        if (!t) return keyRow(PLATFORMS[s.k].color, PLATFORMS[s.k].label, "no data");
+        const [lo, hi] = wilson(t.favouriteWon, t.n);
+        return keyRow(PLATFORMS[s.k].color, PLATFORMS[s.k].label, `${t.favouriteWon} of ${t.n} (${Math.round(t.rate * 100)}%${t.n >= MIN_GROUP ? `, likely ${Math.round(lo * 100)}–${Math.round(hi * 100)}%` : ", too few to tell"})`);
+      }).join("")}<div class="tt-note">How often the option the bettors liked most, a week before, turned out right. The range is where the true rate likely lies (95%), given how few bets there are.</div>`))
       .on("mouseleave", hideTip);
   });
   svg.append("line").attr("class", "baseline").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 0).attr("y2", H - 22);
   el.replaceChildren(svg.node());
-  el.insertAdjacentHTML("beforeend", `<p class="card-sub">${sets.map((s) => `${PLATFORMS[s.k].label}: favourite won ${s.data.favouriteWon} of ${s.data.n} (${Math.round(s.data.rate * 100)}%)`).join(" · ")}. Topics with few bets can swing a lot.</p>`);
+  el.insertAdjacentHTML("beforeend", `<p class="card-sub">${sets.map((s) => `${PLATFORMS[s.k].label}: favourite won ${s.data.favouriteWon} of ${s.data.n} (${Math.round(s.data.rate * 100)}%)`).join(" · ")}. Lines over the bars show the likely range; topics with fewer than ${MIN_GROUP} bets are not scored.</p>`);
+}
+
+/** Only call odds dishonest when the likely range misses what bettors said. */
+function calibVerdict(d) {
+  if (d.n < MIN_GROUP) return `Only ${d.n} predictions here: not enough data yet to judge.`;
+  const [lo, hi] = wilson(d.happened * d.n, d.n);
+  if (d.predicted >= lo && d.predicted <= hi) return "Honest odds here (within the likely range).";
+  return d.happened > d.predicted ? "Happened more often than they said: too cautious." : "Happened less often than they said: overconfident.";
 }
 
 function renderCalib(snap, on) {
@@ -89,12 +107,18 @@ function renderCalib(snap, on) {
     const col = css(PLATFORMS[k].color);
     svg.append("path").datum(data).attr("d", d3.line().x((d) => x(d.predicted)).y((d) => y(d.happened)))
       .style("fill", "none").style("stroke", col).style("stroke-width", 2).style("opacity", 0.75);
+    // likely range (95%) for how often it happened, given the number of predictions
+    svg.append("g").selectAll("line").data(data).join("line")
+      .attr("x1", (d) => x(d.predicted)).attr("x2", (d) => x(d.predicted))
+      .attr("y1", (d) => y(wilson(d.happened * d.n, d.n)[0])).attr("y2", (d) => y(wilson(d.happened * d.n, d.n)[1]))
+      .style("stroke", col).style("stroke-width", 2).style("opacity", 0.45).style("stroke-linecap", "round");
     svg.append("g").selectAll("circle").data(data).join("circle")
       .attr("cx", (d) => x(d.predicted)).attr("cy", (d) => y(d.happened)).attr("r", (d) => r(d.n))
-      .style("fill", col).style("stroke", css("--surface")).style("stroke-width", 2)
+      // hollow: fewer than MIN_GROUP predictions, mostly luck
+      .style("fill", (d) => (d.n < MIN_GROUP ? css("--surface") : col)).style("stroke", (d) => (d.n < MIN_GROUP ? col : css("--surface"))).style("stroke-width", 2)
       .on("mousemove", (ev, d) => showTip(ev, `<div class="tt-title">${PLATFORMS[k].label}: bettors said ${Math.round(d.lo * 100)}–${Math.round(d.hi * 100)}%</div>
-        ${row("Average they said", fmtPct(d.predicted))}${row("It actually happened", fmtPct(d.happened))}${row("Predictions", d.n)}
-        <div class="tt-note">${Math.abs(d.happened - d.predicted) < 0.07 ? "Honest odds here." : d.happened > d.predicted ? "Happened more often than they said: too cautious." : "Happened less often than they said: overconfident."}</div>`))
+        ${row("Average they said", fmtPct(d.predicted))}${row("It actually happened", fmtPct(d.happened))}${row("Likely range", (([lo, hi]) => `${fmtPct(lo)} – ${fmtPct(hi)}`)(wilson(d.happened * d.n, d.n)))}${row("Predictions", d.n)}
+        <div class="tt-note">${calibVerdict(d)}</div>`))
       .on("mouseleave", hideTip);
   }
   el.replaceChildren(svg.node());

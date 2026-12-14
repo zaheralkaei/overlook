@@ -1,6 +1,6 @@
 // FIRST section: how fast the world notices, with switchable reaction sources.
 /* global d3 */
-import { state, $, css, fmtLag, fmtDate, fmtDateTime, esc, showTip, hideTip, row, keyRow, pills, median } from "./core.js";
+import { state, $, css, fmtLag, fmtDate, fmtDateTime, esc, showTip, hideTip, row, keyRow, pills, median, MIN_GROUP } from "./core.js";
 import * as info from "./info.js";
 import { openDetails } from "./seen.js";
 
@@ -37,7 +37,8 @@ function renderNotice(notice) {
     .map((type) => {
       const l = evs.filter((e) => e.type === type);
       const total = notice.events.filter((e) => e.type === type).length;
-      return l.length ? { type, list: l, total, med: median(l.map((e) => e[src.field])) } : null;
+      // A "usual" time from a handful of cases is mostly luck.
+      return l.length ? { type, list: l, total, med: l.length >= MIN_GROUP ? median(l.map((e) => e[src.field])) : null } : null;
     })
     .filter(Boolean);
   if (!types.length) return (el.innerHTML = `<p class="empty">No data from this source yet. Try another one.</p>`);
@@ -58,7 +59,7 @@ function renderNotice(notice) {
   types.forEach((t, i) => {
     const y0 = top + i * rowH;
     const cy = narrow ? y0 + 42 : y0 + rowH / 2;
-    const usual = `usually ${fmtLag(t.med)}`;
+    const usual = t.med != null ? `usually ${fmtLag(t.med)}` : "not enough data yet";
     if (narrow) {
       const tx = svg.append("text").attr("x", 0).attr("y", y0 + 16).attr("class", "label-strong").text(PLURAL[t.type]);
       tx.append("tspan").attr("class", "label-ink2").attr("dx", 6).style("font-weight", 400).text(usual);
@@ -126,7 +127,7 @@ function renderBoard(races, on) {
     return `<div class="tile ${win ? "winner" : ""}">
       <div class="t-label"><span class="dot" style="background:var(${s.color})"></span>${s.label}${win ? `<span class="crown">Fastest</span>` : ""}</div>
       <div class="t-value">${b.wins} <span class="t-of">of ${races.length} times first</span></div>
-      <p class="t-note">${b.present ? `Usually ${fmtLag(b.med)} after the quake started` : "No reactions recorded"} · reacted to ${b.present} of ${races.length}</p>
+      <p class="t-note">${b.present >= MIN_GROUP ? `Usually ${fmtLag(b.med)} after the quake started` : b.present ? "Too few reactions for a usual time yet" : "No reactions recorded"} · reacted to ${b.present} of ${races.length}</p>
     </div>`;
   }).join("");
 }

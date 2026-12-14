@@ -149,6 +149,10 @@
             <div class="pills" id="att-sources" role="group" aria-label="Attention sources"></div>
           </div>
           <div class="ctl-row">
+            <span class="ctl-label">Count attention</span>
+            <div class="pills" id="att-window" role="group" aria-label="Time window for attention"></div>
+          </div>
+          <div class="ctl-row">
             <span class="ctl-label">Show</span>
             <div class="pills" id="type-filter" role="group" aria-label="Type of disaster"></div>
           </div>
@@ -211,7 +215,7 @@
         <figure class="card">
           <figcaption class="card-head">
             <h3>Time until each type of disaster is first noticed</h3>
-            <p class="card-sub">Each dot is one disaster from the last few months. The bar marks the usual (middle) time. Click a dot for details.</p>
+            <p class="card-sub">Each dot is one disaster from the last few months. The bar marks the usual (middle) time, shown once a type has at least 10 disasters. Click a dot for details.</p>
           </figcaption>
           <div class="ctl-row tight"><span class="ctl-label">Noticed by</span><div class="pills" id="notice-src" role="group" aria-label="Who noticed"></div></div>
           <div id="notice" class="chart"></div>
@@ -258,7 +262,7 @@
           <figure class="card">
             <figcaption class="card-head">
               <h3>When bettors say "70% likely", does it happen 70% of the time?</h3>
-              <p class="card-sub">Dots on the line = honest odds. Bigger dot = more bets. Hover a dot to read it.</p>
+              <p class="card-sub">Dots on the line = honest odds. Bigger dot = more bets. The vertical line through each dot is the likely range (95%); if it crosses the diagonal, the odds may well be honest. Hollow dots have fewer than 10 bets. Hover a dot to read it.</p>
             </figcaption>
             <div class="legend" id="calib-legend"></div>
             <div id="calib" class="chart"></div>
@@ -318,8 +322,8 @@
           </div>
           <div>
             <h3>Ignored</h3>
-            <p><strong>How bad</strong>: the official alert (green, orange or red) from the UN and EU disaster system GDACS, plus, for earthquakes, how many people felt strong shaking.</p>
-            <p><strong>Attention</strong>: you choose the sources. News articles (EU Europe Media Monitor), world news (GDELT), headlines from 20 major outlets, Google News, Wikipedia readers and social media posts (Bluesky) are each scored 0–100 on a log scale and averaged. If a source has no record, it is left out rather than counted as zero.</p>
+            <p><strong>How bad</strong>: the official alert (green, orange or red) from the UN and EU disaster system GDACS, plus how many people it reached: for earthquakes, people in strong shaking; for cyclones, people inside the zone of tropical-storm-force winds. Deaths reported for floods add to it too.</p>
+            <p><strong>Attention</strong>: you choose the sources. News articles (EU Europe Media Monitor), world news (GDELT), headlines from 20 major outlets, Google News, Wikipedia readers and social media posts (Bluesky) are each scored 0–100 on a log scale and averaged. If a source has no record, it is left out rather than counted as zero. By default attention is counted over each disaster's <strong>first 3 days</strong>, the same window for all, so a month-long flood does not look better covered than a two-day storm just because it lasted longer.</p>
             <p><strong>Aid money</strong>: the UN's Financial Tracking Service (OCHA FTS).</p>
           </div>
           <div>

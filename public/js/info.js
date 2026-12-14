@@ -143,14 +143,21 @@ export function openEvent(e, ctx = {}) {
   } else if (e.severityText && !/^Magnitude 0/.test(e.severityText)) {
     sev.push(["Size", esc(e.severityText)]);
   }
-  if (e.people) sev.push(["People affected", `${fmtN(e.people)} people in strong shaking${e.peopleLabel ? ` <span class="muted">(${esc(e.peopleLabel)})</span>` : ""}`]);
+  const im = e.impact || {};
+  if (e.type === "EQ" && e.people) sev.push(["People affected", `${fmtN(e.people)} people in strong shaking${e.peopleLabel ? ` <span class="muted">(${esc(e.peopleLabel)})</span>` : ""}`]);
+  if (im.kind === "wind" && im.people) sev.push(["People in its path", `${fmtN(im.people)} people inside the zone of tropical-storm-force winds (63 km/h or more)`]);
+  if (im.kind === "reports") {
+    const bits = [im.deaths && `${fmtN(im.deaths)} dead`, im.missing && `${fmtN(im.missing)} missing`, im.displaced && `${fmtN(im.displaced)} displaced`, im.affected && `${fmtN(im.affected)} affected`].filter(Boolean);
+    if (bits.length) sev.push(["Reported so far", `${bits.join(", ")} <span class="muted">(local reports collected by GDACS; often incomplete)</span>`]);
+  }
+  if (im.kind === "area" && im.areaKm2) sev.push(["Area", `${fmtN(Math.round(im.areaKm2))} km² of farmland under drought${im.countries > 1 ? ` across ${im.countries} countries` : ""}`]);
 
   const att = ctx.scores?.length
     ? `<div class="att-bars">${ctx.scores.map((s) => `<div class="att-row ${s.on ? "" : "off"}">
         <span class="att-name">${esc(s.label)}</span>
         <span class="att-bar"><i style="width:${s.score == null ? 0 : s.score}%"></i></span>
         <span class="att-val">${s.display}</span></div>`).join("")}</div>
-      <p class="muted small">Bars show each source on a 0–100 scale. ${ctx.attention == null ? "There is not enough data to score attention." : `Combined attention from the sources you selected: <b>${ctx.attention}</b> / 100, against how bad it is: <b>${e.severity}</b> / 100.`}</p>`
+      <p class="muted small">${ctx.windowLabel ? `Counted <b>${esc(ctx.windowLabel.toLowerCase())}</b>${ctx.window === "first3d" && e.window?.open ? " (still running, so these can still grow)" : ""}. ` : ""}Bars show each source on a 0–100 scale. ${ctx.window === "first3d" && e.window?.tooOld ? "This disaster started over 30 days ago, before our sources could see its first days; switch to “Since it started” to compare it." : ctx.attention == null ? "There is not enough data to score attention." : `Combined attention from the sources you selected: <b>${ctx.attention}</b> / 100, against how bad it is: <b>${e.severity}</b> / 100.`}</p>`
     : "";
 
   const f = ctx.funding;

@@ -89,3 +89,19 @@ export function median(arr) {
   const m = Math.floor(a.length / 2);
   return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 }
+
+/** Fewer cases than this and a group's average is mostly luck: say "not enough data yet". */
+export const MIN_GROUP = 10;
+
+/**
+ * 95% range for a share (k of n) — Wilson score interval. With 6 of 10 the
+ * true rate could easily be anywhere from about 31% to 83%.
+ */
+export function wilson(k, n, z = 1.96) {
+  if (!n) return [0, 1];
+  const p = k / n;
+  const d = 1 + (z * z) / n;
+  const c = (p + (z * z) / (2 * n)) / d;
+  const h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return [Math.max(0, c - h), Math.min(1, c + h)];
+}
