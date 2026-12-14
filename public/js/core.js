@@ -1,6 +1,6 @@
 // Shared helpers for every section of the page.
 /* global d3 */
-export const state = { snap: null, world: null, fromFallback: false };
+export const state = { snap: null, world: null, fromFallback: false, history: null };
 export const $ = (sel) => document.querySelector(sel);
 export const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 

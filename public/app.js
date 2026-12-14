@@ -10,6 +10,7 @@ import { renderFirst, fastest } from "./js/first.js";
 import { renderPredictions, renderAgreement } from "./js/right.js";
 import { renderMood, moodControls, renderWorldReads, renderSocial, renderHeadlines } from "./js/world.js";
 import { renderStatus } from "./js/status.js";
+import { loadHistory, renderHistory } from "./js/history.js";
 
 /* ---------- data ---------- */
 async function load() {
@@ -316,6 +317,7 @@ function renderAll() {
   renderVerdict(s.right.scorecard);
   renderMarkets(s.right.live || []);
   renderTable(s.right.scorecard.markets || []);
+  if (state.history) renderHistory(state.history);
   showUpdated();
 }
 
@@ -347,6 +349,11 @@ async function main() {
     state.world = world;
     renderAll();
     renderStatus();
+    // History is a separate, smaller file: draw it when it arrives.
+    loadHistory().then((h) => {
+      state.history = h;
+      renderHistory(h);
+    });
   } catch (err) {
     console.error(err);
     $("#updated").textContent = "Could not load data";

@@ -1,11 +1,11 @@
-// GET /api/snapshot (and /api/health): the latest collected data.
+// GET /api/snapshot (and /api/health, /api/history): the latest collected data.
 // The GitHub Actions collector publishes it to the repo's `data` branch; this
 // function passes it on, and Netlify's CDN keeps a copy for 5 minutes.
 // If the file can't be fetched, it answers 404 and the page falls back to the
 // bundled /data/snapshot.json.
 const REPO = process.env.DATA_REPO || "zaheralkaei/overlook";
 const BRANCH = process.env.DATA_BRANCH || "data";
-const FILES = { snapshot: "snapshot.json", health: "health.json" };
+const FILES = { snapshot: "snapshot.json", health: "health.json", history: "history.json" };
 
 export default async (req) => {
   const name = new URL(req.url).pathname.split("/").pop();
@@ -36,4 +36,4 @@ export default async (req) => {
   });
 };
 
-export const config = { path: ["/api/snapshot", "/api/health"] };
+export const config = { path: ["/api/snapshot", "/api/health", "/api/history"] };

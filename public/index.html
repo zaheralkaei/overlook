@@ -25,6 +25,7 @@
         <a href="#seen">Ignored</a>
         <a href="#first">First</a>
         <a href="#right">Right</a>
+        <a href="#history">History</a>
         <a href="#method">How it works</a>
       </nav>
       <p class="updated" id="updated" aria-live="polite">Loading…</p>
@@ -307,11 +308,52 @@
       </div>
     </section>
 
+    <!-- HISTORY -->
+    <section id="history" class="band">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker"><span class="num">05</span> History</p>
+          <h2>Which disasters did the world ignore, month by month?</h2>
+          <p class="sec-sub">
+            Every day we keep a small record of each disaster's scores. Pick a month to see the most ignored
+            disasters that started in it and which sources noticed them first, or follow attention week by week.
+          </p>
+          <p class="muted small" id="hist-range"></p>
+        </header>
+        <p class="muted" id="hist-empty" hidden>History is not available yet. It fills in as the daily records build up.</p>
+        <div id="hist-body">
+          <div class="ctl-row"><span class="ctl-label">Month</span><div class="pills" id="hist-month" role="group" aria-label="Month"></div></div>
+          <div class="grid-2 lists">
+            <div class="card">
+              <h3 class="list-title"><span class="swatch sw-over"></span><span id="hist-month-title">Most ignored</span></h3>
+              <ol id="hist-ignored" class="rank"></ol>
+              <p class="muted small" id="hist-month-note"></p>
+            </div>
+            <div class="card">
+              <h3 class="list-title">Fastest and slowest to notice</h3>
+              <p class="muted small">Usual (middle) time from when a disaster started until each source first reported it.</p>
+              <div id="hist-speed"></div>
+            </div>
+          </div>
+          <figure class="card">
+            <figcaption class="card-head">
+              <h3>Attention week by week</h3>
+              <p class="card-sub">Each dot is the middle attention score of the disasters that started that week. Hover a dot to see which ones.</p>
+            </figcaption>
+            <div class="ctl-row tight"><span class="ctl-label">Group by</span><div class="pills" id="hist-group" role="group" aria-label="Group by"></div></div>
+            <div class="legend" id="hist-legend"></div>
+            <div id="hist-weeks" class="chart"></div>
+            <p class="muted small" id="hist-weeks-note"></p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <!-- METHOD -->
-    <section id="method" class="band">
+    <section id="method" class="band alt">
       <div class="wrap method">
         <header class="sec-head">
-          <p class="kicker"><span class="num">05</span> How it works</p>
+          <p class="kicker"><span class="num">06</span> How it works</p>
           <h2>Where the numbers come from</h2>
         </header>
         <div class="grid-3 grid-4">

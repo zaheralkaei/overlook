@@ -8,7 +8,8 @@
 //   snapshot.json   what the site shows
 //   health.json     how this run went, per section, with failure streaks
 //                   (scripts/health-check.mjs turns those into GitHub issues)
-//   history/YYYY-MM-DD.json   last snapshot of each day (UTC)
+//   history/YYYY-MM-DD.json   each day's summary (UTC), overwritten until the day ends
+//   history.json    the last 26 weeks merged, for the history views
 //   caches, headlines, gdelt-state, ...   working state for the next run
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -16,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { build, refreshWikiWorld, runLog } from "../lib/build.mjs";
 import { runNotes } from "../lib/util.mjs";
 import { fileStore } from "../lib/filestore.mjs";
+import { rollup, summarise } from "../lib/history.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const store = fileStore(resolve(process.env.DATA_DIR || join(root, ".data")));
@@ -53,7 +55,25 @@ const { snapshot } = await build({
 });
 
 const day = new Date(snapshot.generatedAt).toISOString().slice(0, 10);
-await store.set(`history/${day}`, snapshot);
+await store.set(`history/${day}`, summarise(snapshot));
+{
+  const t = Date.now();
+  try {
+    const days = [];
+    for (const key of await store.list("history")) {
+      const raw = await store.get(key);
+      if (!raw) continue;
+      const sum = summarise(raw);
+      if (sum !== raw) await store.set(key, sum); // older days were full snapshots
+      days.push(sum);
+    }
+    const h = rollup(days);
+    await store.set("history", h);
+    runLog.push({ name: "history", ok: true, ms: Date.now() - t, items: h.disasters.length });
+  } catch (err) {
+    runLog.push({ name: "history", ok: false, ms: Date.now() - t, error: String(err?.message || err).slice(0, 300) });
+  }
+}
 
 // Per source: this run's result plus streaks across runs. Sources that didn't
 // run this time (the daily ones, or ones skipped because another failed)

@@ -14,7 +14,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
 createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname.startsWith("/api/")) {
-    const name = { "/api/snapshot": "snapshot.json", "/api/health": "health.json" }[url.pathname];
+    const name = { "/api/snapshot": "snapshot.json", "/api/health": "health.json", "/api/history": "history.json" }[url.pathname];
     try {
       const body = await readFile(join(root, "..", process.env.DATA_DIR || ".data", name));
       res.writeHead(200, { "Content-Type": "application/json" }).end(body);
