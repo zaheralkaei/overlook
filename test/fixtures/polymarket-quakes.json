@@ -1,0 +1,324 @@
+[
+ {
+  "slug": "9pt0-or-above-earthquake-before-2027",
+  "title": "9.0 or above earthquake before 2027?",
+  "description": "This market will resolve to “Yes” if 1 or more earthquakes with a magnitude of 9.0 or higher occur anywhere on Earth between December 8, 2025 12:00 PM ET, and December 31, 2026, 11:59PM ET. Otherwise, this market will resolve to “No”.\n\nThe resolution source for this market is the United States Geological Survey (USGS) Earthquake Hazards Program (https://earthquake.usgs.gov/earthquakes/browse/significant.php#sigdef).\n\nIf an earthquake of substantial size has occurred within this market's timeframe but not yet appeared on the resolution source, this market may remain open until January 31, 2027, 11:59 PM ET, or until the earthquake in question otherwise appears on the resolution source. If such an earthquake has not appeared on the resolution source by that date, another credible resolution source will be used. \n\nAfter a qualifying earthquake is registered, this market will remain open for 24 hours to account for any revisions to its recorded magnitude. After 24 hours, this market will resolve according to the latest provided data.",
+  "startDate": "2025-12-08T23:21:39.772783Z",
+  "endDate": "2027-02-01T04:59:00Z",
+  "closed": false,
+  "volume": 344476.934762,
+  "markets": [
+   {
+    "groupItemTitle": "",
+    "clobTokenIds": "[\"29637922150133247837494999268850861972506938929073189065972803949119432654860\", \"48034741162414911677683690294521484296674889000564444056948845787306275984919\"]",
+    "outcomePrices": "[\"0.012\", \"0.988\"]",
+    "closed": false
+   }
+  ]
+ },
+ {
+  "slug": "10pt0-or-above-earthquake-before-2027",
+  "title": "10.0 or above earthquake before 2027?",
+  "description": "This market will resolve to “Yes” if 1 or more earthquakes with a magnitude of 10.0 or higher occur anywhere on Earth between December 8, 2025 12:00 PM ET, and December 31, 2026, 11:59PM ET. Otherwise, this market will resolve to “No”.\n\nThe resolution source for this market is the United States Geological Survey (USGS) Earthquake Hazards Program (https://earthquake.usgs.gov/earthquakes/browse/significant.php#sigdef).\n\nIf an earthquake of substantial size has occurred within this market's timeframe but not yet appeared on the resolution source, this market may remain open until January 31, 2027, 11:59 PM ET, or until the earthquake in question otherwise appears on the resolution source. If such an earthquake has not appeared on the resolution source by that date, another credible resolution source will be used. \n\nAfter a qualifying earthquake is registered, this market will remain open for 24 hours to account for any revisions to its recorded magnitude. After 24 hours, this market will resolve according to the latest provided data.",
+  "startDate": "2025-12-08T23:21:39.517214Z",
+  "endDate": "2027-02-01T04:59:00Z",
+  "closed": false,
+  "volume": 850700.2999890002,
+  "markets": [
+   {
+    "groupItemTitle": "",
+    "clobTokenIds": "[\"14657620875674906884624195454632482429719111899155632370720506398333067833005\", \"104132822313945994667694798237261745912174886711958619988608099629798778147916\"]",
+    "outcomePrices": "[\"0.0055\", \"0.9945\"]",
+    "closed": false
+   }
+  ]
+ },
+ {
+  "slug": "how-many-7pt0-or-above-earthquakes-in-2026",
+  "title": "How many 7.0 or above earthquakes in 2026?",
+  "description": "This market will resolve according to the total number of earthquakes with a magnitude of 7.0 or higher that occur anywhere on Earth between January 1 and December 31, 2026, 11:59 PM ET.\n\nThe resolution source for this market is the United States Geological Survey (USGS) Earthquake Hazards Program (https://earthquake.usgs.gov/earthquakes/browse/significant.php#sigdef).\n\nIf an earthquake of substantial size has occurred within this market's timeframe but not yet appeared on the resolution source, this market may remain open until January 7, 2027, 11:59 PM ET, or until the earthquake in question otherwise appears on the resolution source. If such an earthquake has not appeared on the resolution source by that date, another credible resolution source will be used.",
+  "startDate": "2025-12-31T17:12:32.573729Z",
+  "endDate": "2027-01-08T04:59:00Z",
+  "closed": false,
+  "volume": 1573786.3114739996,
+  "markets": [
+   {
+    "groupItemTitle": "<5",
+    "clobTokenIds": "[\"52742072726655342667303322232600981394438522628089364540756474997538505603610\", \"37613360083044664023450573361708082584355761486443413108734984561850093431873\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "5–7",
+    "clobTokenIds": "[\"41372014694999370754615718846987313813708957489001648644147300608069418187533\", \"65444025441571493815130563695964534670218721941775284976832933568575282799203\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "8–10",
+    "clobTokenIds": "[\"55704632234294731689196281455146177065323101022859480979073859244087025735800\", \"57709471339284960925387637209757844367309184956029665853917928229631360385124\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "11–13",
+    "clobTokenIds": "[\"53690317089366474143234098661596586722077438719337429627862224648098471810135\", \"115126590689407222233106240292463665706507167493364222305337529923628439411718\"]",
+    "outcomePrices": "[\"0.0005\", \"0.9995\"]",
+    "closed": false
+   },
+   {
+    "groupItemTitle": "14–16",
+    "clobTokenIds": "[\"18984892750376483805253418990318943016541056782864991219807572406261231770929\", \"64067530835673483340135747599404646657126003582242852267940081860958541276075\"]",
+    "outcomePrices": "[\"0.9715\", \"0.0285\"]",
+    "closed": false
+   },
+   {
+    "groupItemTitle": "17–19",
+    "clobTokenIds": "[\"94963042240528732658402105540451361340662253355683732171743406619469242148187\", \"87865560051897045043859430228389379183918890654640588973953597167569344811035\"]",
+    "outcomePrices": "[\"0.0245\", \"0.9755\"]",
+    "closed": false
+   },
+   {
+    "groupItemTitle": "20+",
+    "clobTokenIds": "[\"49525489542243620357567534971568814366299457717368124166118148301401940405931\", \"45708526810034720722676548681214082944796057132074935671915848703072824947058\"]",
+    "outcomePrices": "[\"0.0015\", \"0.9985\"]",
+    "closed": false
+   }
+  ]
+ },
+ {
+  "slug": "magnitude-6pt5-earthquake-in-la-before-2027",
+  "title": "Magnitude 6.5+ earthquake in LA before 2027?",
+  "description": "This market will resolve to \"Yes\" if an earthquake with a magnitude of 6.5 or greater occurs within a 50-mile radius of Los Angeles, California (34.0522° N, 118.2437° W) between market creation and December 31, 2026 at 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is the United States Geological Survey (USGS) Earthquake Map (https://earthquake.usgs.gov/earthquakes/map/?extent=32.54681,-121.05835&extent=35.63944,-114.90601).\n\nFor the purposes of this market, The epicenter must fall within 50 miles of Los Angeles (34.0522° N, 118.2437° W), calculated as a straight-line distance from the epicenter to the reference point.\n\nIf an earthquake of substantial size has occurred within this market's timeframe but not yet appeared on the resolution source, this market may remain open until January 7, 2027, 11:59 PM ET, or until the earthquake in question otherwise appears on the resolution source. If such an earthquake has not appeared on the resolution source by that date, another credible resolution source will be used.",
+  "startDate": "2026-04-03T22:44:24.894154Z",
+  "endDate": "2027-01-08T04:59:00Z",
+  "closed": false,
+  "volume": 23742.869908999997,
+  "markets": [
+   {
+    "groupItemTitle": "",
+    "clobTokenIds": "[\"84524450001137774992464674925918869068267211568497241182507706680026767507943\", \"40345390070645615525043297250480757535876998710870947051933939317167852757875\"]",
+    "outcomePrices": "[\"0.029\", \"0.971\"]",
+    "closed": false
+   }
+  ]
+ },
+ {
+  "slug": "how-many-6pt5-or-above-earthquakes-worldwide-november-30-december-6",
+  "title": "How many 6.5 or above earthquakes worldwide November 30 - December 6?",
+  "description": "This market will resolve according to the total number of earthquakes with a magnitude of 6.5 or higher that occur anywhere on Earth between November 30, 2026, 12:00 AM UTC and December 6, 2026, 11:59 PM UTC.\n\nThe resolution source for this market is the United States Geological Survey (USGS) Earthquake Hazards Program, with the minimum magnitude set to 6.5 and the date parameters set to the relevant dates for this market's timeframe (https://earthquake.usgs.gov/earthquakes/search/).\n\nIf an earthquake of substantial size has occurred within this market's timeframe but not yet appeared on the resolution source, this market may remain open until 48 hours after the market's closing time, or until the earthquake in question otherwise appears on the resolution source. If such an earthquake has not appeared on the resolution source by that time, another credible resolution source will be used.\n\nThis market may not resolve until the timeframe of this market has concluded. If a qualifying earthquake has been recorded on the final day, this market may remain open for 24 hours to allow for revisions to the recorded magnitude. After 24 hours, this market will resolve according to the latest provided data.\n\nIf no earthquake data for this market's timeframe has been published on the resolution source by 48 hours after the market's closing time, this market will resolve to the lowest bracket.",
+  "startDate": "2026-11-27T21:03:57Z",
+  "endDate": "2026-12-06T23:59:00Z",
+  "closed": true,
+  "volume": 22527.739493999998,
+  "markets": [
+   {
+    "groupItemTitle": "0",
+    "clobTokenIds": "[\"13606136255852794858124517826446579225758045299102377385142853602142886529958\", \"101345337973641766280374360862424528956081370201231620877512994136405237675558\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "1",
+    "clobTokenIds": "[\"21003069611232232641069544181089257925636175277656272534056258115192503877995\", \"51977112055324180834894880979404721257036243924563289063610985669609910755905\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "2",
+    "clobTokenIds": "[\"88297861451223411421336524738111066852425876762861803885564292067931333795742\", \"53376108714571596477250651211505784836695570055346736743708773045228209378610\"]",
+    "outcomePrices": "[\"1\", \"0\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "3",
+    "clobTokenIds": "[\"77390296918321111309037010520139895093231358822899817609349078372488712869263\", \"75746665392242083093552263559739057342670803800834780077477362113976980299530\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "4",
+    "clobTokenIds": "[\"31856276162029612791319097353886191042314752317705386411405913989271821777289\", \"26632734127441676396684751247152590755879779145391331413031479658857730193215\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "5",
+    "clobTokenIds": "[\"4483361248744805923440168281681432326237604778257455397775167183976553844691\", \"81648521010265704997134517898188044169940950626973261600656465931091316554379\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "more than 5",
+    "clobTokenIds": "[\"11497599659743363619243831377846877784758420255538427995444817833648106882562\", \"81898904529076523500731651062232989841113451710631049974504774099784449646350\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   }
+  ]
+ },
+ {
+  "slug": "how-many-5pt5-or-above-earthquakes-worldwide-november-30-december-6",
+  "title": "How many 5.5 or above earthquakes worldwide November 30 - December 6?",
+  "description": "This market will resolve according to the total number of earthquakes with a magnitude of 5.5 or higher that occur anywhere on Earth between November 30, 2026, 12:00 AM UTC and December 6, 2026, 11:59 PM UTC.\n\nThe resolution source for this market is the United States Geological Survey (USGS) Earthquake Hazards Program, with the minimum magnitude set to 5.5 and the date parameters set to the relevant dates for this market's timeframe (https://earthquake.usgs.gov/earthquakes/search/).\n\nIf an earthquake of substantial size has occurred within this market's timeframe but not yet appeared on the resolution source, this market may remain open until 48 hours after the market's closing time, or until the earthquake in question otherwise appears on the resolution source. If such an earthquake has not appeared on the resolution source by that time, another credible resolution source will be used.\n\nThis market may not resolve until the timeframe of this market has concluded. If a qualifying earthquake has been recorded on the final day, this market may remain open for 24 hours to allow for revisions to the recorded magnitude. After 24 hours, this market will resolve according to the latest provided data.\n\nIf no earthquake data for this market's timeframe has been published on the resolution source by 48 hours after the market's closing time, this market will resolve to the lowest bracket.",
+  "startDate": "2026-11-27T21:03:40Z",
+  "endDate": "2026-12-06T23:59:00Z",
+  "closed": true,
+  "volume": 60389.408918,
+  "markets": [
+   {
+    "groupItemTitle": "≤6",
+    "clobTokenIds": "[\"91505307889279520466516807659860835526927563353679791970585525328106351139016\", \"83912080906876884122219341460437309736599720845648823959615391405200776404637\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "7",
+    "clobTokenIds": "[\"16524207133896545294099323551744150643149352345053215467356186594433979994500\", \"115228620797937925920730057340998397442017466598374841542260683489570677662477\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "8",
+    "clobTokenIds": "[\"10107034882957317611907772491743451909114168414556949593062866462131055723588\", \"14892066807226077957194206697263205737449750943876577102804770268054143299704\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "9",
+    "clobTokenIds": "[\"3158547739471509984701068669857193692104684660798645325558985687885654383572\", \"279359906665868324814595142311447325980743714948347133087248711341116598449\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "10",
+    "clobTokenIds": "[\"15627234913919835972626343528604337867044828569144450062561632432707420281040\", \"30971881254608993962610067349998240899324872067920690703827985891740442361842\"]",
+    "outcomePrices": "[\"1\", \"0\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "11",
+    "clobTokenIds": "[\"39062006456757417263852768518124211625833184115333432379764829484198844817726\", \"84167444953352388440142965229098928796818762938944948539813424521210799802545\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "12",
+    "clobTokenIds": "[\"3947344365992939867440755800574696201878276875354783406050837098410505290601\", \"97165735225154335630278401875969952069315862328230339055611452194206742841344\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "13",
+    "clobTokenIds": "[\"4879560049345465450521636677284500136086669974694045526710366031883844487232\", \"100701257254723776004919283151108047579879925948272197996354271720734996404727\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "more than 13",
+    "clobTokenIds": "[\"13930871819739954230937767160136723919217012373191881982492318165009913783790\", \"80262987071882662945243495747999452731851119484198097559138030766963568688642\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   }
+  ]
+ },
+ {
+  "slug": "where-will-a-6pt0-magnitude-earthquake-occur-by-end-of-november",
+  "title": "Where will a 6.0+ magnitude earthquake occur by end of November?",
+  "description": "This market resolves to \"Yes\" if the United States Geological Survey (USGS) reports an earthquake with a preferred magnitude of 6.0+ attributed to the listed country, with an origin time between November 1, 2026, 12:00 AM ET and November 30, 2026, 11:59 PM ET, by December 4, 2026, 12:00 AM ET. Otherwise, that market resolves \"No\".\n\nA qualifying earthquake must be counted for a country's market only if USGS attributes its location to that country in the event's location description, lists the earthquake with a preferred magnitude of 6.0 or higher, and lists it as occurring within the specified timeframe. Earthquakes without a preferred magnitude classification will not qualify.\n\nRevisions to a reported earthquake's underlying data, such as preferred magnitude and country attribution, will be considered until the end of the third calendar day after that earthquake's origin time (ET); revisions made after that time will not be considered. If a reported earthquake still qualifies at the end of its revision period, this market will resolve to \"Yes\" at that time, without remaining open until December 4, 2026, 12:00 AM ET. If it no longer qualifies at that time, this market will remain open until another qualifying earthquake is reported or the market's end date is reached, whichever comes first.\n\nIf an earthquake with an origin time within a market's window has not yet appeared on the resolution source by December 4, 2026, 12:00 AM ET, this market end date may be extended for up to one week after December 4, 2026 and will resolve based on the preferred magnitude, country attribution, and timestamp of the event as of the end of its revision period (per the revision rules above), provided that revision period falls within the extension window. If the revision period would extend beyond the extension window, this market will resolve based on the data available at the end of the extension period. If the relevant data is not released by the end of the extension period, this market will resolve based on the data released up until that point.\n\nThe resolution source for this event is the United States Geological Survey (USGS) Earthquake Hazards Program earthquake catalog (https://earthquake.usgs.gov/earthquakes/search/), and only data released by USGS will be considered, regardless of other sources.\n\nIf the resolution source becomes temporarily unavailable, the market will remain open until it resumes; if it remains unavailable through December 4, 2026, 12:00 AM ET, this market will resolve to \"No\".",
+  "startDate": "2026-10-30T15:08:56Z",
+  "endDate": "2026-12-04T04:59:00Z",
+  "closed": true,
+  "volume": 19553.362908,
+  "markets": [
+   {
+    "groupItemTitle": "Indonesia",
+    "clobTokenIds": "[\"107236535178524431270674433074565363069708943593635872263181707440433205262949\", \"94435256599059148911429983869033148816491823509590034339180109739950692616826\"]",
+    "outcomePrices": "[\"1\", \"0\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "Japan",
+    "clobTokenIds": "[\"34065684088693006779948467119501677525939462995856606891462144672988925102701\", \"104536090605127124224833929897056836548190878381908447298209204913320091477117\"]",
+    "outcomePrices": "[\"1\", \"0\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "Chile",
+    "clobTokenIds": "[\"60343664326564440776432486936581247430142171471242422230337819790682712909983\", \"113551268183235966412817830629201875783132716119932126536869094014888088618390\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "Mexico",
+    "clobTokenIds": "[\"70332404464050140621623290505035484634552281937205861705259515053435793795807\", \"21017848981604088349935216776695444148137115813341957103519635216143433243820\"]",
+    "outcomePrices": "[\"1\", \"0\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "United States",
+    "clobTokenIds": "[\"92686948551087553710497364505064593659977882034945427157816928965608579658359\", \"9070830030111338599607638088385471169317422248274712234766863818240058312100\"]",
+    "outcomePrices": "[\"1\", \"0\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "Philippines",
+    "clobTokenIds": "[\"6703152302389949682244375003047700530294339131483117665143790139208324380615\", \"74564028364672842208442256204516769647418865336939748815030605869900543926339\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "Peru",
+    "clobTokenIds": "[\"56646323611585491644792578005780452078102001308097258000294141197069740277543\", \"65202330215535618096725045644556522164757972619839494112738521154503862620766\"]",
+    "outcomePrices": "[\"1\", \"0\"]",
+    "closed": true
+   }
+  ]
+ },
+ {
+  "slug": "how-strong-of-an-earthquake-will-occur-worldwide-by-november-30",
+  "title": "How strong of an earthquake will occur worldwide by November 30?",
+  "description": "This market resolves to \"Yes\" if the United States Geological Survey (USGS) reports an earthquake with a preferred magnitude equal to or above the threshold listed in the option's title occurring anywhere in the world, with an origin time between market creation and November 30, 2026 11:59:59 PM ET. Otherwise, this market resolves \"No\".\n\nA qualifying earthquake must be listed by USGS with a preferred magnitude equal to or above the threshold listed in the option's title and listed as occurring within the specified timeframe. Earthquakes without a preferred magnitude classification will not qualify.\n\nIf an earthquake with an origin time within this market's window has not yet appeared on the resolution source by the end of the third calendar day after November 30, 2026 11:59:59 PM ET, this market end date may be extended for up to one week after November 30, 2026 11:59:59 PM ET and will resolve based on the first preferred magnitude and timestamp of the event in question. If the relevant data is not released by the end of the extension period, this market will resolve based on the data released up until that point.\n\nRevisions to the underlying data, such as the preferred magnitude, will be considered until the end of the third calendar day after November 30, 2026 11:59:59 PM ET or until the end of an applicable extension period. Revisions made after the end of the third calendar day after November 30, 2026 11:59:59 PM ET or after the end of an applicable extension period will not be considered.\n\nThe resolution source for this event is the United States Geological Survey (USGS) Earthquake Hazards Program earthquake catalog (https://earthquake.usgs.gov/earthquakes/search/), and only data released by USGS will be considered, regardless of other sources. If the resolution source becomes temporarily unavailable, the market will remain open until it resumes; if it remains unavailable through the end of the third calendar day after November 30, 2026 11:59:59 PM ET, this market will resolve to \"No.\"",
+  "startDate": "2026-10-30T15:08:44Z",
+  "endDate": "2026-12-01T04:59:00Z",
+  "closed": true,
+  "volume": 15264.055862000001,
+  "markets": [
+   {
+    "groupItemTitle": "6.5+",
+    "clobTokenIds": "[\"44521238647430883155706811531188267759112132676638857984015474369856291903131\", \"103194069390320910595416849333301679171527107015948599426933771465042397005815\"]",
+    "outcomePrices": "[\"1\", \"0\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "7.0+",
+    "clobTokenIds": "[\"106199124672005860650626604147786091502014490905004490135044361831375210537260\", \"11090739401661694108121221740361604263639960652070940940603076941919607062791\"]",
+    "outcomePrices": "[\"1\", \"0\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "7.5+",
+    "clobTokenIds": "[\"58624678177158958559982677338576719065335196738400797675337597468600077216999\", \"5105054828473610061397015503179016178698684301587142414638168021586382446202\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "8.0+",
+    "clobTokenIds": "[\"22679271812300199183941141748470051827890679376000887417729241278279564585863\", \"75750046814552150359557769080623838568589173762144968552353287482203745064559\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "8.5+",
+    "clobTokenIds": "[\"78282792975880674426076519252197224368816649271804563540315685733138938213241\", \"114751010393223422452436546005610388469136480472382779260800457148034360081690\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   },
+   {
+    "groupItemTitle": "9.0+",
+    "clobTokenIds": "[\"17461991911159743109518992109254255948862803502283268041378777124437067862795\", \"86269715224127999984796093948110153336425962540454404070730329218251153463057\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "closed": true
+   }
+  ]
+ }
+]

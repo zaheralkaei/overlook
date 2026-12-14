@@ -454,3 +454,13 @@ body.no-scroll { overflow: hidden; }
 .rank.compact li::before { display: none; }
 .rank.compact .r-name a { font-weight: 550; text-decoration: none; }
 .rank.compact .r-name a:hover { text-decoration: underline; }
+
+/* Source status (How it works) */
+#status-card { margin-top: 28px; }
+.status-note { font-size: 13px; margin: 10px 0 0; }
+.st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--st, var(--muted)); }
+.st-ok { --st: #2e9e5b; }
+.st-warn { --st: #d98a1c; }
+.st-bad { --st: #d0453a; }
+.st-err { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; max-width: 34ch; overflow-wrap: anywhere; }

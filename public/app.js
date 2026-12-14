@@ -9,6 +9,7 @@ import { renderSeen, topIgnored } from "./js/seen.js";
 import { renderFirst, fastest } from "./js/first.js";
 import { renderPredictions, renderAgreement } from "./js/right.js";
 import { renderMood, moodControls, renderWorldReads, renderSocial, renderHeadlines } from "./js/world.js";
+import { renderStatus } from "./js/status.js";
 
 /* ---------- data ---------- */
 async function load() {
@@ -345,6 +346,7 @@ async function main() {
     state.fromFallback = fallback;
     state.world = world;
     renderAll();
+    renderStatus();
   } catch (err) {
     console.error(err);
     $("#updated").textContent = "Could not load data";
@@ -367,6 +369,7 @@ async function main() {
       state.snap = snap;
       state.fromFallback = fallback;
       renderAll();
+      renderStatus();
     }
   }, 10 * 60000);
 }

@@ -1,0 +1,221 @@
+{
+ "type": "FeatureCollection",
+ "metadata": {
+  "generated": 1797254016000,
+  "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?starttime=2026-10-15&minmagnitude=6.5&format=geojson&orderby=time",
+  "title": "USGS Earthquakes",
+  "status": 200,
+  "api": "2.9.0",
+  "count": 11
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 6.8,
+    "place": "3 km S of Nueva Palestina, Mexico",
+    "time": 1796045759722,
+    "updated": 1796943405386,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uei4",
+    "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000uei4&format=geojson",
+    "felt": 177,
+    "cdi": 5.3,
+    "mmi": 5.517,
+    "alert": "green",
+    "status": "reviewed",
+    "tsunami": 1,
+    "sig": 805,
+    "net": "us",
+    "code": "6000uei4",
+    "ids": ",pt26334002,us6000uei4,attpbhs0,usauto6000uei4,",
+    "sources": ",pt,us,at,usauto,",
+    "types": ",dyfi,ground-failure,impact-link,impact-text,internal-moment-tensor,internal-origin,losspager,moment-tensor,origin,phase-data,shakemap,",
+    "nst": 217,
+    "dmin": 1.449,
+    "rms": 0.88,
+    "gap": 34,
+    "magType": "mww",
+    "type": "earthquake",
+    "title": "M 6.8 - 3 km S of Nueva Palestina, Mexico"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.6344,
+     16.4652,
+     127
+    ]
+   },
+   "id": "us6000uei4"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 7.4,
+    "place": "295 km ESE of Attu Station, Alaska",
+    "time": 1796008061480,
+    "updated": 1797218266053,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uee5",
+    "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000uee5&format=geojson",
+    "felt": 24,
+    "cdi": 3.8,
+    "mmi": 7.875,
+    "alert": "green",
+    "status": "reviewed",
+    "tsunami": 1,
+    "sig": 852,
+    "net": "us",
+    "code": "6000uee5",
+    "ids": ",attpaoox,us6000uee5,aka2026xrhoeg,",
+    "sources": ",at,us,ak,",
+    "types": ",dyfi,event-sequence,finite-fault,general-text,ground-failure,impact-link,losspager,moment-tensor,oaf,origin,phase-data,shakemap,",
+    "nst": 82,
+    "dmin": 0.901,
+    "rms": 1.42,
+    "gap": 37,
+    "magType": "mww",
+    "type": "earthquake",
+    "title": "M 7.4 - 295 km ESE of Attu Station, Alaska"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     177.1494,
+     51.7693,
+     10
+    ]
+   },
+   "id": "us6000uee5"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 6.7,
+    "place": "62 km NNW of Yelizovo, Russia",
+    "time": 1795871707475,
+    "updated": 1795958514425,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue3p",
+    "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000ue3p&format=geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": 4.462,
+    "alert": "green",
+    "status": "reviewed",
+    "tsunami": 1,
+    "sig": 691,
+    "net": "us",
+    "code": "6000ue3p",
+    "ids": ",us6000ue3p,attp7rh7,usauto6000ue3p,aka2026xojvzn,",
+    "sources": ",us,at,usauto,ak,",
+    "types": ",ground-failure,impact-link,internal-moment-tensor,internal-origin,losspager,moment-tensor,origin,phase-data,shakemap,",
+    "nst": 317,
+    "dmin": 0.623,
+    "rms": 0.53,
+    "gap": 10,
+    "magType": "mww",
+    "type": "earthquake",
+    "title": "M 6.7 - 62 km NNW of Yelizovo, Russia"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     157.9928,
+     53.7048,
+     191
+    ]
+   },
+   "id": "us6000ue3p"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 6.5,
+    "place": "Vanuatu region",
+    "time": 1795401658268,
+    "updated": 1796689980543,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucvm",
+    "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000ucvm&format=geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": 0,
+    "alert": "green",
+    "status": "reviewed",
+    "tsunami": 1,
+    "sig": 650,
+    "net": "us",
+    "code": "6000ucvm",
+    "ids": ",attoxos9,usauto6000ucvm,us6000ucvm,pt26327000,",
+    "sources": ",at,usauto,us,pt,",
+    "types": ",impact-link,internal-moment-tensor,internal-origin,losspager,moment-tensor,origin,phase-data,shakemap,",
+    "nst": 187,
+    "dmin": 6.902,
+    "rms": 0.8,
+    "gap": 14,
+    "magType": "mww",
+    "type": "earthquake",
+    "title": "M 6.5 - Vanuatu region"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.2494,
+     -13.6656,
+     598
+    ]
+   },
+   "id": "us6000ucvm"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 6.8,
+    "place": "105 km NE of Lospalos, Timor Leste",
+    "time": 1795254129120,
+    "updated": 1795344403086,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucij",
+    "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000ucij&format=geojson",
+    "felt": 41,
+    "cdi": 3.6,
+    "mmi": 5.298,
+    "alert": "green",
+    "status": "reviewed",
+    "tsunami": 0,
+    "sig": 726,
+    "net": "us",
+    "code": "6000ucij",
+    "ids": ",us6000ucij,usauto6000ucij,attouiya,",
+    "sources": ",us,usauto,at,",
+    "types": ",dyfi,ground-failure,internal-moment-tensor,internal-origin,losspager,moment-tensor,origin,phase-data,shakemap,",
+    "nst": 106,
+    "dmin": 6.186,
+    "rms": 1.13,
+    "gap": 21,
+    "magType": "mww",
+    "type": "earthquake",
+    "title": "M 6.8 - 105 km NE of Lospalos, Timor Leste"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.5407,
+     -7.7324,
+     132.055
+    ]
+   },
+   "id": "us6000ucij"
+  }
+ ],
+ "bbox": [
+  -93.6344,
+  -13.9369,
+  10,
+  177.1494,
+  53.7048,
+  598
+ ]
+}

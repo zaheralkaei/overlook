@@ -24,6 +24,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write # the health check opens/closes an issue when data goes bad
 
 jobs:
   collect:
@@ -72,3 +73,12 @@ jobs:
           git add -A
           git commit --quiet -m "Data $(date -u +%Y-%m-%dT%H:%MZ)"
           git push --quiet --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+      # Runs even when a step above failed: an old health.json then shows
+      # up as stale data, and a source failing 3 runs in a row opens an issue.
+      - name: Check health
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HEALTH_FILE: data-out/health.json
+        run: node scripts/health-check.mjs

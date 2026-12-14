@@ -332,6 +332,16 @@
             <p>Earthquake test: each side gets a <strong>miss score</strong> each week. 0 means it was certain of the right answer; higher means further off.</p>
           </div>
         </div>
+        <details class="card table-card" id="status-card" hidden>
+          <summary>Source status <span class="muted" id="status-summary"></span></summary>
+          <p class="muted status-note">How each data source did in the latest collection. A source that fails keeps showing its last good data.</p>
+          <div class="table-scroll">
+            <table id="status-table">
+              <thead><tr><th>Source</th><th>Used for</th><th>Status</th><th class="n">Items</th><th class="n">Took</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
         <p class="sources">
           Data: <a href="https://www.gdacs.org/">GDACS</a> · <a href="https://emm.newsbrief.eu/">Europe Media Monitor</a> ·
           <a href="https://www.gdeltproject.org/">GDELT Project</a> · 20 news outlets' RSS feeds · <a href="https://news.google.com/">Google News</a> · <a href="https://trends.google.com/">Google Trends</a> · <a href="https://mastodon.social/">Mastodon</a> · <a href="https://earthquake.usgs.gov/">USGS</a> ·

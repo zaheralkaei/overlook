@@ -1,0 +1,31 @@
+# Hourly check of the published data, separate from the collector, so that
+# a collector that stops running at all still raises the alarm (an issue
+# labelled "health", which GitHub emails to you).
+name: health
+
+on:
+  schedule:
+    - cron: "52 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: health
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Check the published health.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/health-check.mjs
